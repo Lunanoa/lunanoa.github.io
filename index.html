@@ -70,6 +70,7 @@ button{cursor:pointer}
 .kit .it{font-size:12.5px;color:var(--soft);line-height:1.35}
 .fabrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:0 14px 20px}
 .fabrics .ph{aspect-ratio:3/2}
+.swh{font:500 17px Spectral,serif;padding:4px 14px 8px;color:var(--ink)}
 .sw{font-size:12.5px;line-height:1.25;text-align:center}
 .sw .ph{margin-bottom:5px}
 .steps{padding:0 14px 20px;display:grid;gap:10px}
@@ -165,7 +166,7 @@ button{cursor:pointer}
   <p class="foot" data-t="pie">Hecho a mano en Gavà · @lunanoa.12</p>
 </section>
 <section class="view" id="v-kits"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_kits">Kits a juego</h2><span data-t="sub_kits">Todo en la misma tela</span></div><div class="kits" id="kitlist"></div></section>
-<section class="view" id="v-telas"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_telas">Telas</h2><span data-t="sub_telas">Vichy con flores</span></div><div class="fabrics" id="fablist"></div></section>
+<section class="view" id="v-telas"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_telas">Telas</h2><span data-t="sub_telas">Vichy con flores</span></div><div id="swlist"></div><div class="sec" id="combsec"><h2 data-t="titulo_combinaciones">Combinaciones</h2><span data-t="sub_combinaciones">Las que puedes elegir al pedir</span></div><div class="fabrics" id="fablist"></div></section>
 <section class="view" id="v-pedir"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_pedir">Cómo pedir</h2></div>
   <div class="steps" id="steps">
     <div class="step"><i>1</i><div><b>Elige</b>la pieza o el kit y tu tela favorita.</div></div>
@@ -202,7 +203,7 @@ const eur=n=>n==null?'':(Number.isInteger(n)?n:n.toFixed(2).replace('.',','))+' 
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const CATS=['Neceseres','Fundas','Bolsos','Accesorios','Escolar','Bebé'];
 let TX={};const T=(k,d)=>TX[k]||d;const IG=()=>'https://ig.me/m/'+T('instagram','lunanoa.12').replace(/^@/,'');let LBL={};
-let D,filt='Todo',view='inicio',setFab=null,lbPick=false;
+let LB=[],D,filt='Todo',view='inicio',setFab=null,lbPick=false;
 const byId=id=>D.products.find(p=>p.id===id);
 const img=(f,alt,lab)=>f?`<img src="img/${esc(f)}" alt="${esc(alt||'')}" loading="lazy">`:`<span class="lab">${esc(lab||'')}</span>`;
 const ph=p=>`<div class="ph">${img(p.img,p.name,p.name)}${p.soldout?'<span class="badge">Agotado</span>':''}</div>`;
@@ -241,9 +242,11 @@ function renderSearch(){
   const ps=D.products.filter(p=>hit([p.name,p.cat,p.desc,p.occ.join(' '),p.jeysa?'jeysa':''].join(' ')));
   const ks=D.kits.filter(k=>hit(k.name+' kit pack '+k.occ.join(' ')+' '+k.items.map(i=>byId(i)?.name).join(' ')));
   const fs=D.fabrics.filter(f=>hit(f.name+' tela '+f.type));
+  const ss=(D.swatches||[]).map((f,i)=>[f,i]).filter(([f])=>hit(f.name+' tela '+f.type));
   const rows=[...ps.map(p=>`<li><button data-id="${esc(p.id)}"><div class="ph">${img(p.img,'',p.name)}</div><span>${esc(p.name)}<small>${esc(p.cat)}${p.soldout?' · Agotado':''}</small></span><span class="p">${eur(p.price)}</span></button></li>`),
     ...ks.map(k=>`<li><button data-kit="${esc(k.id)}"><div class="ph">${img(k.img,'',k.name)}</div><span>${esc(k.name)}<small>Kit · ${k.items.length} piezas</small></span><span class="p">${eur(kitPrice(k))}</span></button></li>`),
-    ...fs.map(f=>`<li><button data-tela="${esc(f.id)}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Tela</small></span><span></span></button></li>`)];
+    ...fs.map(f=>`<li><button data-tela="${esc(f.id)}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Combinación</small></span><span></span></button></li>`),
+    ...ss.map(([f,i])=>`<li><button data-swi="${i}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Tela · ${esc(f.type)}</small></span><span></span></button></li>`)];
   $('res').innerHTML=rows.join('')||`<li class="empty" style="list-style:none">${TX.sin_resultados?esc(TX.sin_resultados):`Nada con «${esc($('q').value.trim())}». Prueba otra palabra o escríbenos: hacemos piezas a medida.`}</li>`;
 }
 
@@ -292,18 +295,19 @@ function openFabric(id){
   <h3 class="rt">Piezas que quedan bonitas</h3><div class="row">${D.products.filter(p=>p.img).slice(0,8).map(card).join('')}</div></div></div>`,f.id);
 }
 
-function openLb(i,pick){
-  lbPick=pick;$('lbs').innerHTML=D.fabrics.map(f=>`<figure>${f.img?`<img src="img/${esc(f.img)}" alt="${esc(f.name)}">`:''}</figure>`).join('');
+function openLb(i,pick,list){
+  LB=list||D.fabrics;lbPick=pick;$('lbs').innerHTML=LB.map(f=>`<figure>${f.img?`<img src="img/${esc(f.img)}" alt="${esc(f.name)}">`:''}</figure>`).join('');
   $('lbpick').style.display=pick?'':'none';$('lbx').classList.add('on');
   requestAnimationFrame(()=>{$('lbs').scrollLeft=i*$('lbs').clientWidth;lbCap()});
 }
 function lbIdx(){return Math.round($('lbs').scrollLeft/Math.max(1,$('lbs').clientWidth))}
-function lbCap(){const i=lbIdx(),f=D.fabrics[i];if(!f)return;$('lbn').textContent=f.name;$('lbt').textContent=`${i+1} de ${D.fabrics.length}${f.low?' · últimos metros':''}`}
+function lbCap(){const i=lbIdx(),f=LB[i];if(!f)return;$('lbn').textContent=f.name;$('lbt').textContent=`${i+1} de ${LB.length}${f.low?' · últimos metros':''}`}
 $('lbs').addEventListener('click',e=>{const f=e.target.closest('figure');if(f)f.classList.toggle('z')});
 $('lbs').addEventListener('scroll',()=>requestAnimationFrame(lbCap),{passive:true});
 $('lbc').onclick=()=>$('lbx').classList.remove('on');
-$('lbpick').onclick=()=>{const f=D.fabrics[lbIdx()];if(setFab&&f)setFab(f.name);$('lbx').classList.remove('on');toast('Tela elegida: '+f.name)};
+$('lbpick').onclick=()=>{const f=LB[lbIdx()];if(setFab&&f)setFab(f.name);$('lbx').classList.remove('on');toast('Tela elegida: '+f.name)};
 document.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-swi]');if(sw){if(e.target.closest('#search'))closeLayer($('search'));openLb(+sw.dataset.swi,false,D.swatches||[]);return}
   const lb=e.target.closest('[data-lbi]');if(lb){openLb(+lb.dataset.lbi,!!lb.dataset.pick&&!!$('fsw'));return}
   const c=e.target.closest('[data-close]');if(c){closeLayer(c.closest('.layer'));return}
   const t=e.target.closest('#tabs button');if(t){if(t.dataset.v==='buscar'){openSearch()}else{go(t.dataset.v)}return}
@@ -353,6 +357,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   $('promo').innerHTML=cards.map(c=>`<button class="pc${c.style==='liso'||!c.img?' light':''}" ${att(c.to)}>${c.style!=='liso'&&c.img?`<img src="img/${esc(c.img)}" alt="">`:''}<b>${esc(c.title)}</b>${c.sub?`<small>${esc(c.sub.replace(/\{bordado\}/g,B))}</small>`:''}</button>`).join('');
   $('promo').style.display=cards.length?'':'none';
   $('kitlist').innerHTML=D.kits.map(kitCard).join('');
+  {const S=D.swatches||[],G=[...new Set(S.map(f=>f.type))];$('swlist').innerHTML=G.map(g=>`<h3 class="swh">${esc(g)}</h3><div class="fabrics">${S.map((f,i)=>[f,i]).filter(([f])=>f.type===g).map(([f,i])=>`<button class="sw card" data-swi="${i}" style="text-align:center"><div class="ph">${img(f.img,'',f.name)}</div>${esc(f.name)}${f.low?'<br><small>Últimos metros</small>':''}</button>`).join('')}</div>`).join('');$('combsec').style.display=S.length&&D.fabrics.length?'':'none';if(!S.length)$('combsec').style.display='none'}
   $('fablist').innerHTML=D.fabrics.map((f,i)=>`<button class="sw card" data-lbi="${i}" style="text-align:center"><div class="ph">${img(f.img,'',f.name)}</div>${esc(f.name)}${f.low?'<br><small>Últimos metros</small>':''}</button>`).join('');
   renderGrid();route();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">No se ha podido cargar el catálogo. Recarga la página.</div>'});
