@@ -310,7 +310,7 @@ function openFabric(id){
 
 const SW=()=>D.swatches||[];
 const mixHTML=ns=>ns.map(n=>{const f=SW().find(x=>x.name===n);return `<i style="background-image:url('img/${esc(f?f.img:'')}')"></i>`}).join('');
-const mixChips=(k,sel)=>(k==='m2'?`<button type="button" class="none" data-m2="" aria-pressed="${!sel}"><i>—</i>Ninguna</button>`:'')+SW().map(f=>`<button type="button" data-${k}="${esc(f.name)}" aria-pressed="${f.name===sel}"><i>${img(f.img,'','')}</i>${esc(f.name)}${f.low?' · últimos metros':''}</button>`).join('');
+const mixChips=(k,sel)=>(k==='m2'?`<button type="button" class="none" data-m2="" aria-pressed="${!sel}"><i>—</i>Ninguna</button>`:'')+(k==='m2'?SW().slice().reverse():SW()).map(f=>`<button type="button" data-${k}="${esc(f.name)}" aria-pressed="${f.name===sel}"><i>${img(f.img,'','')}</i>${esc(f.name)}${f.low?' · últimos metros':''}</button>`).join('');
 function mixUpd(){
   if(mixB===mixA)mixB='';
   $('mix1').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m1===mixA));
