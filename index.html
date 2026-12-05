@@ -70,7 +70,19 @@ button{cursor:pointer}
 .kit .it{font-size:12.5px;color:var(--soft);line-height:1.35}
 .fabrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:0 14px 20px}
 .fabrics .ph{aspect-ratio:3/2}
-.swh{font:500 17px Spectral,serif;padding:4px 14px 8px;color:var(--ink)}
+.mixbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:23px;border:1.5px dashed var(--wd);background:var(--card);color:var(--wd);font-weight:700;font-size:15px;margin-top:12px;padding:0 14px}
+.mixpv{position:relative;display:flex;gap:4px;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:var(--cream)}
+.mixpv i{flex:1;background-size:cover;background-position:center}
+.mix{position:fixed;inset:0;z-index:75;background:var(--bg);color:var(--ink);display:none;flex-direction:column}
+.mix.on{display:flex}
+.mix .mh{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + var(--st)) 14px 8px;background:var(--cream)}
+.mix .mh b{font:500 20px Spectral,serif}
+.mix .mb{flex:1;overflow:auto;padding:12px 14px 20px}
+.mix .mf{padding:10px 14px calc(10px + var(--sb));border-top:1px solid var(--line);background:var(--bg)}
+.mix h4{margin:16px 0 8px;font-size:14px;font-weight:700}
+.mix .mn{font:500 18px Spectral,serif;margin:10px 0 0;text-align:center;min-height:24px}
+.mix .big[disabled]{opacity:.45}
+.fsw .none i{display:grid;place-items:center;font-size:26px;color:var(--soft)}
 .sw{font-size:12.5px;line-height:1.25;text-align:center}
 .sw .ph{margin-bottom:5px}
 .steps{padding:0 14px 20px;display:grid;gap:10px}
@@ -166,7 +178,7 @@ button{cursor:pointer}
   <p class="foot" data-t="pie">Hecho a mano en Gavà · @lunanoa.12</p>
 </section>
 <section class="view" id="v-kits"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_kits">Kits a juego</h2><span data-t="sub_kits">Todo en la misma tela</span></div><div class="kits" id="kitlist"></div></section>
-<section class="view" id="v-telas"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_telas">Telas</h2><span data-t="sub_telas">Vichy con flores</span></div><div id="swlist"></div><div class="sec" id="combsec"><h2 data-t="titulo_combinaciones">Combinaciones</h2><span data-t="sub_combinaciones">Las que puedes elegir al pedir</span></div><div class="fabrics" id="fablist"></div></section>
+<section class="view" id="v-telas"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_telas">Telas</h2><span data-t="sub_telas">Vichy con flores</span></div><div class="fabrics" id="fablist"></div><div id="swlist"></div></section>
 <section class="view" id="v-pedir"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_pedir">Cómo pedir</h2></div>
   <div class="steps" id="steps">
     <div class="step"><i>1</i><div><b>Elige</b>la pieza o el kit y tu tela favorita.</div></div>
@@ -192,6 +204,7 @@ button{cursor:pointer}
   <div class="lb"><div class="sug" id="sug"></div><ul class="res" id="res"></ul></div>
 </div>
 <div class="layer sheet" id="sheet" role="dialog" aria-label="Ficha"></div>
+<div class="mix" id="mix" role="dialog" aria-label="Crea tu combinación"><div class="mh"><b data-t="boton_combinar">Crea tu combinación</b><button class="ib" id="mixc" type="button" aria-label="Cerrar">×</button></div><div class="mb"><div class="mixpv" id="mixpv"></div><p class="mn" id="mixn"></p><h4>Tela 1</h4><div class="fsw" id="mix1"></div><h4>Tela 2 <span class="note">· opcional</span></h4><div class="fsw" id="mix2"></div></div><div class="mf"><button class="big" id="mixok" type="button" style="width:100%">Elegir esta combinación</button></div></div>
 <div class="lbx" id="lbx" role="dialog" aria-label="Telas en grande"><div class="lh2"><b id="lbn"></b><button class="ib" id="lbc" aria-label="Cerrar">×</button></div><div class="lbs" id="lbs"></div><div class="lbf"><div class="cnt"><span id="lbt"></span><span>Desliza · toca la foto para acercar</span></div><button class="big" id="lbpick" type="button">Elegir esta tela</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -203,7 +216,7 @@ const eur=n=>n==null?'':(Number.isInteger(n)?n:n.toFixed(2).replace('.',','))+' 
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const CATS=['Neceseres','Fundas','Bolsos','Accesorios','Escolar','Bebé'];
 let TX={};const T=(k,d)=>TX[k]||d;const IG=()=>'https://ig.me/m/'+T('instagram','lunanoa.12').replace(/^@/,'');let LBL={};
-let LB=[],D,filt='Todo',view='inicio',setFab=null,lbPick=false;
+let prefFab='',curFab='',mixA='',mixB='',mixCtx=false,LB=[],D,filt='Todo',view='inicio',setFab=null,lbPick=false;
 const byId=id=>D.products.find(p=>p.id===id);
 const img=(f,alt,lab)=>f?`<img src="img/${esc(f)}" alt="${esc(alt||'')}" loading="lazy">`:`<span class="lab">${esc(lab||'')}</span>`;
 const ph=p=>`<div class="ph">${img(p.img,p.name,p.name)}${p.soldout?'<span class="badge">Agotado</span>':''}</div>`;
@@ -242,11 +255,9 @@ function renderSearch(){
   const ps=D.products.filter(p=>hit([p.name,p.cat,p.desc,p.occ.join(' '),p.jeysa?'jeysa':''].join(' ')));
   const ks=D.kits.filter(k=>hit(k.name+' kit pack '+k.occ.join(' ')+' '+k.items.map(i=>byId(i)?.name).join(' ')));
   const fs=D.fabrics.filter(f=>hit(f.name+' tela '+f.type));
-  const ss=(D.swatches||[]).map((f,i)=>[f,i]).filter(([f])=>hit(f.name+' tela '+f.type));
   const rows=[...ps.map(p=>`<li><button data-id="${esc(p.id)}"><div class="ph">${img(p.img,'',p.name)}</div><span>${esc(p.name)}<small>${esc(p.cat)}${p.soldout?' · Agotado':''}</small></span><span class="p">${eur(p.price)}</span></button></li>`),
     ...ks.map(k=>`<li><button data-kit="${esc(k.id)}"><div class="ph">${img(k.img,'',k.name)}</div><span>${esc(k.name)}<small>Kit · ${k.items.length} piezas</small></span><span class="p">${eur(kitPrice(k))}</span></button></li>`),
-    ...fs.map(f=>`<li><button data-tela="${esc(f.id)}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Combinación</small></span><span></span></button></li>`),
-    ...ss.map(([f,i])=>`<li><button data-swi="${i}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Tela · ${esc(f.type)}</small></span><span></span></button></li>`)];
+    ...fs.map(f=>`<li><button data-tela="${esc(f.id)}"><div class="ph">${img(f.img,'',f.name)}</div><span>${esc(f.name)}<small>Tela</small></span><span></span></button></li>`)];
   $('res').innerHTML=rows.join('')||`<li class="empty" style="list-style:none">${TX.sin_resultados?esc(TX.sin_resultados):`Nada con «${esc($('q').value.trim())}». Prueba otra palabra o escríbenos: hacemos piezas a medida.`}</li>`;
 }
 
@@ -256,16 +267,18 @@ function openSheet(html,hash){
 }
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
 const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cat===p.cat||o.occ.some(x=>p.occ.includes(x)))).map(o=>[o,(o.cat===p.cat?2:0)+o.occ.filter(x=>p.occ.includes(x)).length]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0]);
-const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div></div>`;
+const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
 const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><div class="bb"><button class="big" id="copy" type="button">Copiar pedido</button><a class="big out" href="${IG()}" target="_blank" rel="noopener">Abrir Instagram</a></div></div>`;
 function wire(name,base,withName){
   let fab='';const fn=$('fn'),tot=$('tot');
   const total=()=>fn&&fn.value.trim()?(withName??base+(D.bordado||0)):base;
   const upd=()=>tot.textContent=eur(total());upd();if(fn)fn.oninput=upd;
   setFab=name=>{fab=name;$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
-    const i=Math.max(0,D.fabrics.findIndex(f=>f.name===fab)),f=D.fabrics[i],pv=$('fprev');pv.dataset.lbi=i;pv.classList.toggle('empty-sel',!fab);pv.querySelector('img')&&(pv.querySelector('img').src='img/'+f.img);pv.querySelector('span').textContent=fab?f.name:'Toca una tela para verla';
+    curFab=fab;const i=D.fabrics.findIndex(f=>f.name===fab),pv=$('fprev');pv.classList.toggle('empty-sel',!fab);
+    if(fab&&i<0){pv.dataset.mix='1';delete pv.dataset.lbi;pv.innerHTML=`<div class="mixpv" style="height:100%;aspect-ratio:auto;border-radius:0">${mixHTML(fab.split(' + '))}</div><span>${esc(fab)}</span><em>Cambiar ✎</em>`}
+    else{delete pv.dataset.mix;const j=Math.max(0,i),f=D.fabrics[j];pv.dataset.lbi=j;pv.innerHTML=`${img(f?.img,'','')}<span>${esc(fab?f.name:'Toca una tela para verla')}</span><em>Ver en grande ⤢</em>`}
     const t=$('fsw').querySelector('[aria-pressed=true]');t&&t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})};
-  $('fsw').onclick=e=>{const b=e.target.closest('[data-fab]');if(!b)return;setFab(b.getAttribute('aria-pressed')==='true'?'':b.dataset.fab)};
+  curFab='';if($('fsw')){$('fsw').onclick=e=>{const b=e.target.closest('[data-fab]');if(!b)return;setFab(b.getAttribute('aria-pressed')==='true'?'':b.dataset.fab)};if(prefFab)setFab(prefFab)}
   const msg=()=>{const ped=`${name}${fab?` en tela ${fab}`:''}${fn&&fn.value.trim()?` con el nombre "${fn.value.trim()}" bordado`:''}. Total ${eur(total())}`;const m=T('mensaje','Hola Lunanoa 🌙 Me gustaría pedir: {pedido}. ¿Me decís plazo y entrega?');return m.includes('{pedido}')?m.replace('{pedido}',ped).replace(/\.\s*\./g,'.'):m+' '+ped};
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());toast('Pedido copiado. Abre Instagram y pégalo en el chat.')}catch(e){toast(msg())}};
 }
@@ -295,6 +308,28 @@ function openFabric(id){
   <h3 class="rt">Piezas que quedan bonitas</h3><div class="row">${D.products.filter(p=>p.img).slice(0,8).map(card).join('')}</div></div></div>`,f.id);
 }
 
+const SW=()=>D.swatches||[];
+const mixHTML=ns=>ns.map(n=>{const f=SW().find(x=>x.name===n);return `<i style="background-image:url('img/${esc(f?f.img:'')}')"></i>`}).join('');
+const mixChips=(k,sel)=>(k==='m2'?`<button type="button" class="none" data-m2="" aria-pressed="${!sel}"><i>—</i>Ninguna</button>`:'')+SW().map(f=>`<button type="button" data-${k}="${esc(f.name)}" aria-pressed="${f.name===sel}"><i>${img(f.img,'','')}</i>${esc(f.name)}${f.low?' · últimos metros':''}</button>`).join('');
+function mixUpd(){
+  if(mixB===mixA)mixB='';
+  $('mix1').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m1===mixA));
+  $('mix2').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m2===mixB));
+  const ns=[mixA,mixB].filter(Boolean);
+  $('mixpv').innerHTML=ns.length?mixHTML(ns):'<span class="lab">Elige la tela 1</span>';
+  $('mixn').textContent=ns.join(' + ');$('mixok').disabled=!mixA;
+}
+function openMix(ctx){
+  mixCtx=ctx;const cur=ctx&&curFab&&!D.fabrics.some(f=>f.name===curFab)?curFab:prefFab,ps=(cur||'').split(' + ');
+  mixA=SW().some(f=>f.name===ps[0])?ps[0]:'';mixB=SW().some(f=>f.name===ps[1])?ps[1]:'';
+  $('mix1').innerHTML=mixChips('m1',mixA);$('mix2').innerHTML=mixChips('m2',mixB);mixUpd();
+  $('mixok').textContent=ctx?'Elegir esta combinación':'Guardar y elegir pieza';$('mix').classList.add('on');
+}
+$('mix1').onclick=e=>{const b=e.target.closest('[data-m1]');if(b){mixA=b.dataset.m1;mixUpd()}};
+$('mix2').onclick=e=>{const b=e.target.closest('[data-m2]');if(b){mixB=b.dataset.m2;mixUpd()}};
+$('mixc').onclick=()=>$('mix').classList.remove('on');
+$('mixok').onclick=()=>{const n=[mixA,mixB].filter(Boolean).join(' + ');if(!n)return;$('mix').classList.remove('on');
+  if(mixCtx&&setFab&&$('fsw')){setFab(n);toast('Tela elegida: '+n)}else{prefFab=n;toast('Guardada: '+n+'. Elige una pieza y ya estará puesta.');go('inicio')}};
 function openLb(i,pick,list){
   LB=list||D.fabrics;lbPick=pick;$('lbs').innerHTML=LB.map(f=>`<figure>${f.img?`<img src="img/${esc(f.img)}" alt="${esc(f.name)}">`:''}</figure>`).join('');
   $('lbpick').style.display=pick?'':'none';$('lbx').classList.add('on');
@@ -307,7 +342,7 @@ $('lbs').addEventListener('scroll',()=>requestAnimationFrame(lbCap),{passive:tru
 $('lbc').onclick=()=>$('lbx').classList.remove('on');
 $('lbpick').onclick=()=>{const f=LB[lbIdx()];if(setFab&&f)setFab(f.name);$('lbx').classList.remove('on');toast('Tela elegida: '+f.name)};
 document.addEventListener('click',e=>{
-  const sw=e.target.closest('[data-swi]');if(sw){if(e.target.closest('#search'))closeLayer($('search'));openLb(+sw.dataset.swi,false,D.swatches||[]);return}
+  const mo=e.target.closest('[data-mixopen],[data-mix]');if(mo){openMix(mo.dataset.mixopen!=='0'&&!!$('fsw'));return}
   const lb=e.target.closest('[data-lbi]');if(lb){openLb(+lb.dataset.lbi,!!lb.dataset.pick&&!!$('fsw'));return}
   const c=e.target.closest('[data-close]');if(c){closeLayer(c.closest('.layer'));return}
   const t=e.target.closest('#tabs button');if(t){if(t.dataset.v==='buscar'){openSearch()}else{go(t.dataset.v)}return}
@@ -357,7 +392,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   $('promo').innerHTML=cards.map(c=>`<button class="pc${c.style==='liso'||!c.img?' light':''}" ${att(c.to)}>${c.style!=='liso'&&c.img?`<img src="img/${esc(c.img)}" alt="">`:''}<b>${esc(c.title)}</b>${c.sub?`<small>${esc(c.sub.replace(/\{bordado\}/g,B))}</small>`:''}</button>`).join('');
   $('promo').style.display=cards.length?'':'none';
   $('kitlist').innerHTML=D.kits.map(kitCard).join('');
-  {const S=D.swatches||[],G=[...new Set(S.map(f=>f.type))];$('swlist').innerHTML=G.map(g=>`<h3 class="swh">${esc(g)}</h3><div class="fabrics">${S.map((f,i)=>[f,i]).filter(([f])=>f.type===g).map(([f,i])=>`<button class="sw card" data-swi="${i}" style="text-align:center"><div class="ph">${img(f.img,'',f.name)}</div>${esc(f.name)}${f.low?'<br><small>Últimos metros</small>':''}</button>`).join('')}</div>`).join('');$('combsec').style.display=S.length&&D.fabrics.length?'':'none';if(!S.length)$('combsec').style.display='none'}
+  $('swlist').innerHTML=SW().length?`<div style="padding:0 14px 24px"><button type="button" class="mixbtn" data-mixopen="0">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button><p class="note" style="text-align:center;margin-top:8px">${esc(T('sub_combinar','Junta dos de nuestras telas como tú quieras.'))}</p></div>`:'';
   $('fablist').innerHTML=D.fabrics.map((f,i)=>`<button class="sw card" data-lbi="${i}" style="text-align:center"><div class="ph">${img(f.img,'',f.name)}</div>${esc(f.name)}${f.low?'<br><small>Últimos metros</small>':''}</button>`).join('');
   renderGrid();route();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">No se ha podido cargar el catálogo. Recarga la página.</div>'});
