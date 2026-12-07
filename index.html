@@ -359,7 +359,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('#tabs button');if(t){if(t.dataset.v==='buscar'){openSearch()}else{go(t.dataset.v)}return}
   if(e.target.closest('#openSearch')){openSearch();return}
   const s=e.target.closest('[data-s]');if(s){$('q').value=s.dataset.s;renderSearch();$('q').focus();return}
-  const f=e.target.closest('[data-f]');if(f){setFilter(f.dataset.f,f.classList.contains('cir'));return}
+  const f=e.target.closest('[data-f]');if(f){if(f.dataset.f===filt&&filt!=='Todo')setFilter('Todo',false);else setFilter(f.dataset.f,f.classList.contains('cir'));return}
   const pc=e.target.closest('[data-go]');if(pc){const g=pc.dataset.go;if(g.startsWith('f:'))setFilter(g.slice(2),true);else go(g);return}
   const p=e.target.closest('[data-id]'),k=e.target.closest('[data-kit]'),tl=e.target.closest('[data-tela]');
   if(p||k||tl){if(e.target.closest('#search'))closeLayer($('search'));if(p)openProduct(p.dataset.id);else if(k)openKit(k.dataset.kit);else openLb(Math.max(0,D.fabrics.findIndex(f=>f.id===tl.dataset.tela)),false)}
