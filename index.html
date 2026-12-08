@@ -27,8 +27,8 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 .top{position:sticky;top:0;z-index:20;background:var(--cream);padding:calc(8px + var(--st)) 14px 0;border-bottom:1px solid var(--line)}
-.tr{display:flex;align-items:center;gap:10px}
-.logo{font:400 24px Spectral,serif;flex:none;color:var(--ink)}
+.tr{display:flex;align-items:center;justify-content:center;min-height:50px}
+.logo{flex:1;text-align:center;font:400 clamp(30px,9vw,42px)/1 Spectral,serif;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden}
 .sbtn{flex:1;display:flex;align-items:center;gap:8px;height:42px;border-radius:21px;border:1px solid var(--line);background:var(--card);padding:0 14px;color:var(--soft);font-size:15px;text-align:left}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none;margin:0 -14px;padding-inline:14px}
 .chips::-webkit-scrollbar{display:none}
@@ -172,7 +172,7 @@ button{cursor:pointer}
 <body>
 <div class="app">
 <header class="top">
-  <div class="tr"><span class="logo" data-t="logo">lunanoa</span><button class="sbtn" id="openSearch" type="button"><span aria-hidden="true">⌕</span><span data-t="buscador">Buscar piezas, telas, kits…</span></button></div>
+  <div class="tr"><span class="logo" data-t="logo">lunanoa</span></div>
   <div class="chips" id="chips" role="toolbar" aria-label="Filtros"></div>
 </header>
 
@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120904';
+const TPL='2026120905';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
