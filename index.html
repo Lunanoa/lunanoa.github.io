@@ -309,7 +309,7 @@ function openProduct(id){
   <div class="sb"><div class="c">${esc(p.cat)}</div><h2>${esc(p.name)}</h2><div class="p">${pr(p.price)}</div><p style="margin:8px 0 0">${esc(p.desc)}</p>
   <div class="facts">${p.size?`<span>📏 ${esc(p.size)}</span>`:''}${p.jeysa?'<span>También en Jeysa (Viladecans)</span>':''}${p.note?`<span>${esc(p.note)}</span>`:''}${p.nuevo?'<span>✨ Novedad</span>':''}</div>
   ${p.soldout?`<p class="note">${esc(T('agotado','Ahora mismo agotado. Escríbenos y te avisamos.'))}</p>`:`${p.notela?'':fabricPick()}<div class="fld"><label for="fn">Nombre o inicial bordados <span class="note">· opcional, +${eur(D.bordado)}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>${dimsField(p)}`}
-  <h3 class="rt">También te puede gustar</h3><div class="row">${similar(p).map(card).join('')}</div>
+  ${(()=>{const sm=similar(p);return sm.length?`<h3 class="rt">También te puede gustar</h3><div class="row">${sm.map(card).join('')}</div>`:''})()}
   ${kits.length?`<h3 class="rt">Va en estos kits</h3><div class="kits" style="padding:0">${kits.slice(0,3).map(kitCard).join('')}</div>`:''}</div></div>
   ${p.soldout?'':orderBar(null)}`,p.id.toLowerCase());
   if(!p.soldout)wire(p.name,p.price,null);galWire();
@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120902';
+const TPL='2026120903';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
