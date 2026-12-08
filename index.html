@@ -60,6 +60,7 @@ button{cursor:pointer}
 .ph .lab{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font:500 16px Spectral,serif}
 .badge{position:absolute;top:8px;left:8px;background:var(--wd);color:var(--on);font-size:11.5px;font-weight:700;border-radius:10px;padding:3px 8px}
 .badge.nv{background:var(--wine)}
+#chips.off{display:none!important}
 .card .n{font-size:14.5px;font-weight:500;line-height:1.25}
 .card .p{font-size:14.5px;color:var(--wine);font-weight:700;white-space:nowrap}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:30px 10px}
@@ -373,7 +374,7 @@ function route(){
   if(['kits','telas','pedir'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120802';
+const TPL='2026120803';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
@@ -392,7 +393,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
     chips=cats.map(n=>({name:n,label:n}));
     circ=cats.map(c=>({name:c,label:c,img:(D.products.find(x=>inF(x,c)&&x.img)||{}).img}));
   }
-  $('chips').innerHTML=[{name:'Todo',label:'Todo'},...chips].map(o=>`<button class="chip" data-f="${esc(o.name)}" aria-pressed="${o.name===filt}">${esc(o.label)}</button>`).join('');
+  $('chips').innerHTML=[{name:'Todo',label:'Todo'},...chips].map(o=>`<button class="chip" data-f="${esc(o.name)}" aria-pressed="${o.name===filt}">${esc(o.label)}</button>`).join('');$('chips').classList.toggle('off',!chips.length);
   $('circles').innerHTML=circ.map(c=>`<button class="cir" data-f="${esc(c.name)}" aria-pressed="false"><i>${c.img?`<img src="${isrc(c.img,'xs')}" alt="" loading="lazy" decoding="async" ${FB}>`:''}</i>${esc(c.label)}</button>`).join('');
   $('cath').style.display=$('circles').style.display=circ.length?'':'none';
   let cards=C.cards;
