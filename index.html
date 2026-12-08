@@ -59,6 +59,7 @@ button{cursor:pointer}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .lab{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font:500 16px Spectral,serif}
 .badge{position:absolute;top:8px;left:8px;background:var(--wd);color:var(--on);font-size:11.5px;font-weight:700;border-radius:10px;padding:3px 8px}
+.badge.nv{background:var(--wine)}
 .card .n{font-size:14.5px;font-weight:500;line-height:1.25}
 .card .p{font-size:14.5px;color:var(--wine);font-weight:700;white-space:nowrap}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:30px 10px}
@@ -217,18 +218,18 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>n==null?'':(Number.isInteger(n)?n:n.toFixed(2).replace('.',','))+' €';
 const pr=n=>n==null?'A consultar':eur(n);
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const CATS=['Neceseres','Fundas','Bolsos','Accesorios','Escolar','Bebé'];
+const CATS=['Neceseres','Fundas','Bolsos','Accesorios','Escolar','Bebé','Navidad','Eventos'];
 let TX={};const T=(k,d)=>TX[k]||d;const IG=()=>'https://ig.me/m/'+T('instagram','lunanoa.12').replace(/^@/,'');let LBL={};
 let prefFab='',curFab='',mixA='',mixB='',mixCtx=false,LB=[],D,filt='Todo',view='inicio',setFab=null,lbPick=false;
 const byId=id=>D.products.find(p=>p.id===id);
 const FB=`onerror="this.onerror=null;this.src=this.src.replace(/img\/(s|xs)\//,'img/')"`;
 const isrc=(f,z)=>`img/${z?z+'/':''}${esc(f)}`;
 const img=(f,alt,lab,z='s')=>f?`<img src="${isrc(f,z)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" ${FB}>`:`<span class="lab">${esc(lab||'')}</span>`;
-const ph=p=>`<div class="ph">${img(p.img,p.name,p.name)}${p.soldout?'<span class="badge">Agotado</span>':''}</div>`;
+const ph=p=>`<div class="ph">${img(p.img,p.name,p.name)}${p.soldout?'<span class="badge">Agotado</span>':p.nuevo?'<span class="badge nv">Novedad</span>':''}</div>`;
 const card=p=>`<button class="card" data-id="${esc(p.id)}">${ph(p)}<span class="n">${esc(p.name)}</span><span class="p">${pr(p.price)}</span></button>`;
 const kitPrice=k=>k.price??(k.items.some(i=>byId(i)&&byId(i).price==null)?null:k.items.reduce((a,i)=>a+(byId(i)?.price||0),0));
 const kitCard=k=>`<button class="kit" data-kit="${esc(k.id)}"><div class="ph">${img(k.img,k.name,k.name)}</div><div><h3>${esc(k.name)}</h3><div class="pr">${pr(kitPrice(k))}${k.priceName?` · con nombre ${eur(k.priceName)}`:''}</div><div class="it">${k.items.map(i=>esc(byId(i)?.name)).join(' · ')}</div></div></button>`;
-const inF=(p,f)=>f==='Todo'||p.cat===f||p.occ.includes(f)||(f==='Bebé'&&p.cat==='Hogar y bebé');
+const inF=(p,f)=>f==='Todo'||p.cat===f||(f==='Novedades'&&p.nuevo);
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
 
 function renderGrid(){
@@ -253,12 +254,12 @@ function renderSearch(){
   const t=norm($('q').value.trim());
   if(!t){
     $('res').innerHTML='';
-    $('sug').innerHTML=`<h3>Busca por ocasión</h3><div class="chips">${['Navidad','Bebé','Cole','Profe','Regalo','Boda','Viaje'].map(o=>`<button class="chip" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div><h3>Ideas</h3><div class="chips">${['neceser','funda tablet','nombre bordado','chupetero','tote','llavero'].map(o=>`<button class="chip" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;return}
+    $('sug').innerHTML=`<h3>Busca por categoría</h3><div class="chips">${((D.cfg&&D.cfg.cats)||CATS.map(n=>({name:n,label:n,n:1,filter:1}))).filter(c=>c.n>0&&(c.filter||c.circle)).map(c=>`<button class="chip" data-s="${esc(c.name)}">${esc(c.label)}</button>`).join('')}</div><h3>Ideas</h3><div class="chips">${['neceser','funda tablet','nombre bordado','chupetero','tote','llavero'].map(o=>`<button class="chip" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;return}
   $('sug').innerHTML='';
   const words=t.split(/\s+/);
   const hit=s=>words.every(w=>norm(s).includes(w));
-  const ps=D.products.filter(p=>hit([p.name,p.cat,p.desc,p.occ.join(' '),p.jeysa?'jeysa':''].join(' ')));
-  const ks=D.kits.filter(k=>hit(k.name+' kit pack '+k.occ.join(' ')+' '+k.items.map(i=>byId(i)?.name).join(' ')));
+  const ps=D.products.filter(p=>hit([p.name,p.cat,p.desc,p.nuevo?'novedad novedades nuevo':'',p.jeysa?'jeysa':''].join(' ')));
+  const ks=D.kits.filter(k=>hit(k.name+' kit pack '+k.items.map(i=>byId(i)?.name).join(' ')));
   const fs=D.fabrics.filter(f=>hit(f.name+' tela '+f.type));
   const rows=[...ps.map(p=>`<li><button data-id="${esc(p.id)}"><div class="ph">${img(p.img,'',p.name,'xs')}</div><span>${esc(p.name)}<small>${esc(p.cat)}${p.soldout?' · Agotado':''}</small></span><span class="p">${pr(p.price)}</span></button></li>`),
     ...ks.map(k=>`<li><button data-kit="${esc(k.id)}"><div class="ph">${img(k.img,'',k.name,'xs')}</div><span>${esc(k.name)}<small>Kit · ${k.items.length} piezas</small></span><span class="p">${pr(kitPrice(k))}</span></button></li>`),
@@ -271,7 +272,7 @@ function openSheet(html,hash){
   if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash);
 }
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
-const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cat===p.cat||o.occ.some(x=>p.occ.includes(x)))).map(o=>[o,(o.cat===p.cat?2:0)+o.occ.filter(x=>p.occ.includes(x)).length]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0]);
+const similar=p=>D.products.filter(o=>o.id!==p.id&&o.cat===p.cat).slice(0,8);
 const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
 const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><div class="bb"><button class="big" id="copy" type="button">Copiar pedido</button><a class="big out" href="${IG()}" target="_blank" rel="noopener">Abrir Instagram</a></div></div>`;
 function wire(name,base,withName){
@@ -297,7 +298,7 @@ function openProduct(id){
   const p=byId(id);if(!p)return;const kits=D.kits.filter(k=>k.items.includes(p.id));
   openSheet(`<button class="ib x" data-close aria-label="Cerrar">×</button><div class="lb">${p.img?gal(p):`<div class="ph" style="border-radius:0">${img('',p.name,p.name)}</div>`}
   <div class="sb"><div class="c">${esc(p.cat)}</div><h2>${esc(p.name)}</h2><div class="p">${pr(p.price)}</div><p style="margin:8px 0 0">${esc(p.desc)}</p>
-  <div class="facts">${p.size?`<span>📏 ${esc(p.size)}</span>`:''}${p.jeysa?'<span>También en Jeysa (Viladecans)</span>':''}${p.note?`<span>${esc(p.note)}</span>`:''}${p.occ.map(o=>`<span>${esc(o)}</span>`).join('')}</div>
+  <div class="facts">${p.size?`<span>📏 ${esc(p.size)}</span>`:''}${p.jeysa?'<span>También en Jeysa (Viladecans)</span>':''}${p.note?`<span>${esc(p.note)}</span>`:''}${p.nuevo?'<span>✨ Novedad</span>':''}</div>
   ${p.soldout?`<p class="note">${esc(T('agotado','Ahora mismo agotado. Escríbenos y te avisamos.'))}</p>`:`${fabricPick()}<div class="fld"><label for="fn">Nombre o inicial bordados <span class="note">· opcional, +${eur(D.bordado)}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>${dimsField(p)}`}
   <h3 class="rt">También te puede gustar</h3><div class="row">${similar(p).map(card).join('')}</div>
   ${kits.length?`<h3 class="rt">Va en estos kits</h3><div class="kits" style="padding:0">${kits.slice(0,3).map(kitCard).join('')}</div>`:''}</div></div>
@@ -385,19 +386,17 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
     const has=c=>c.n>0;
     chips=C.cats.filter(c=>c.filter&&has(c));circ=C.cats.filter(c=>c.circle&&has(c));
   }else{
-    const occ=[...new Set(D.products.flatMap(p=>p.occ))].filter(o=>!['Hogar','Viaje','Trabajo','Verano'].includes(o));
-    const order=['Navidad','Bebé','Cole','Profe','Regalo','Boda'];occ.sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexOf(b)+99)%99);
-    const cats=CATS.filter(c=>D.products.some(p=>inF(p,c)));
-    chips=[...new Set([...occ.slice(0,1),...cats.slice(0,4),...occ.slice(1)])].map(n=>({name:n,label:n}));
+    const cats=['Novedades',...CATS].filter(c=>D.products.some(p=>inF(p,c)));
+    chips=cats.map(n=>({name:n,label:n}));
     circ=cats.map(c=>({name:c,label:c,img:(D.products.find(x=>inF(x,c)&&x.img)||{}).img}));
   }
   $('chips').innerHTML=[{name:'Todo',label:'Todo'},...chips].map(o=>`<button class="chip" data-f="${esc(o.name)}" aria-pressed="${o.name===filt}">${esc(o.label)}</button>`).join('');
   $('circles').innerHTML=circ.map(c=>`<button class="cir" data-f="${esc(c.name)}" aria-pressed="false"><i>${c.img?`<img src="${isrc(c.img,'xs')}" alt="" loading="lazy" decoding="async" ${FB}>`:''}</i>${esc(c.label)}</button>`).join('');
   $('cath').style.display=$('circles').style.display=circ.length?'':'none';
   let cards=C.cards;
-  if(!cards){const x=D.products.find(p=>p.occ.includes('Navidad')&&!p.soldout),kb=D.kits.find(k=>k.img&&k.occ.includes('Bebé'));
+  if(!cards){const x=D.products.find(p=>p.cat==='Navidad'&&!p.soldout),kb=D.kits.find(k=>k.img&&/beb/i.test(k.name));
     cards=[x&&{title:x.name,sub:`${eur(x.price)} · ${x.note||'Edición de Navidad'}`,to:{t:'f',v:'Navidad'},img:x.img||D.hero,style:'foto'},
-      kb&&{title:'Kits de bebé con su nombre',sub:'Desde '+eur(Math.min(...D.kits.filter(k=>k.occ.includes('Bebé')).map(kitPrice).filter(x=>x!=null))),to:{t:'k',v:kb.id},img:kb.img,style:'foto'},
+      kb&&{title:'Kits de bebé con su nombre',sub:'Desde '+eur(Math.min(...D.kits.filter(k=>/beb/i.test(k.name)).map(kitPrice).filter(x=>x!=null))),to:{t:'k',v:kb.id},img:kb.img,style:'foto'},
       {title:'Bordamos su nombre',sub:`Por ${B} por pieza · fundas a medida · detalles para eventos`,to:{t:'v',v:'pedir'},style:'liso'}].filter(Boolean)}
   const att=t=>t.t==='f'?`data-go="f:${esc(t.v)}"`:t.t==='v'?`data-go="${esc(t.v)}"`:t.t==='p'?`data-id="${esc(t.v)}"`:`data-kit="${esc(t.v)}"`;
   $('promo').innerHTML=cards.map((c,i)=>`<button class="pc${c.style==='liso'||!c.img?' light':''}" ${att(c.to)}>${c.style!=='liso'&&c.img?`<img src="img/${esc(c.img)}" alt="" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}>`:''}<b>${esc(c.title)}</b>${c.sub?`<small>${esc(c.sub.replace(/\{bordado\}/g,B))}</small>`:''}</button>`).join('');
