@@ -288,7 +288,7 @@ function wire(name,base,withName){
   let fab='';const fn=$('fn'),tot=$('tot');
   const total=()=>base==null?null:fn&&fn.value.trim()?(withName??base+(D.bordado||0)):base;
   if(base==null){$('copy').textContent='Pedir presupuesto'}const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=upd;
-  setFab=name=>{fab=name;$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
+  setFab=name=>{if(!$('fsw'))return;fab=name;$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
     curFab=fab;const i=D.fabrics.findIndex(f=>f.name===fab),pv=$('fprev');pv.classList.toggle('empty-sel',!fab);
     if(fab&&i<0){pv.dataset.mix='1';delete pv.dataset.lbi;pv.innerHTML=`<div class="mixpv" style="height:100%;aspect-ratio:auto;border-radius:0">${mixHTML(fab.split(' + '))}</div><span>${esc(fab)}</span><em>Cambiar ✎</em>`}
     else{delete pv.dataset.mix;const j=Math.max(0,i),f=D.fabrics[j];pv.dataset.lbi=j;pv.innerHTML=`${img(f?.img,'','')}<span>${esc(fab?f.name:'Toca una tela para verla')}</span><em>Ver en grande ⤢</em>`}
@@ -308,7 +308,7 @@ function openProduct(id){
   openSheet(`<button class="ib x" data-close aria-label="Cerrar">×</button><div class="lb">${p.img?gal(p):`<div class="ph" style="border-radius:0">${img('',p.name,p.name)}</div>`}
   <div class="sb"><div class="c">${esc(p.cat)}</div><h2>${esc(p.name)}</h2><div class="p">${pr(p.price)}</div><p style="margin:8px 0 0">${esc(p.desc)}</p>
   <div class="facts">${p.size?`<span>📏 ${esc(p.size)}</span>`:''}${p.jeysa?'<span>También en Jeysa (Viladecans)</span>':''}${p.note?`<span>${esc(p.note)}</span>`:''}${p.nuevo?'<span>✨ Novedad</span>':''}</div>
-  ${p.soldout?`<p class="note">${esc(T('agotado','Ahora mismo agotado. Escríbenos y te avisamos.'))}</p>`:`${fabricPick()}<div class="fld"><label for="fn">Nombre o inicial bordados <span class="note">· opcional, +${eur(D.bordado)}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>${dimsField(p)}`}
+  ${p.soldout?`<p class="note">${esc(T('agotado','Ahora mismo agotado. Escríbenos y te avisamos.'))}</p>`:`${p.notela?'':fabricPick()}<div class="fld"><label for="fn">Nombre o inicial bordados <span class="note">· opcional, +${eur(D.bordado)}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>${dimsField(p)}`}
   <h3 class="rt">También te puede gustar</h3><div class="row">${similar(p).map(card).join('')}</div>
   ${kits.length?`<h3 class="rt">Va en estos kits</h3><div class="kits" style="padding:0">${kits.slice(0,3).map(kitCard).join('')}</div>`:''}</div></div>
   ${p.soldout?'':orderBar(null)}`,p.id.toLowerCase());
@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120901';
+const TPL='2026120902';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
