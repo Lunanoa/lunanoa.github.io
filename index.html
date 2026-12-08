@@ -373,7 +373,9 @@ function route(){
   if(['kits','telas','pedir'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
+const TPL='2026120802';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
   document.querySelectorAll('[data-t]').forEach(e=>{const v=TX[e.dataset.t];if(v)e.textContent=v.replace(/\{bordado\}/g,B)});
   document.querySelectorAll('.ig').forEach(e=>e.href=IG());
