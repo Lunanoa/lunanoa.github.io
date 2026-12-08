@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120905';
+const TPL='2026120906';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
@@ -421,5 +421,6 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 addEventListener('hashchange',route);
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7d294644df4747b8bbed504a60a4e84b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
