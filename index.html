@@ -94,7 +94,10 @@ button{cursor:pointer}
 .big{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:25px;background:var(--wd);color:var(--on);border:0;font-weight:700;font-size:15.5px;text-decoration:none;padding:0 18px}
 .big.out{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--cream);border-top:1px solid var(--line);padding-bottom:var(--sb)}
-.tabs nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab)}
+.tabs nav{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:var(--tab)}
+.tabs button[hidden]{display:none}
+.about{padding:0 18px 8px}
+.about p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--soft)}
 .tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--soft)}
 .tabs button[aria-current=page]{color:var(--wine)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -193,6 +196,10 @@ button{cursor:pointer}
     <a class="big ig" href="https://ig.me/m/lunanoa.12" target="_blank" rel="noopener" data-t="boton_pedir">Escribir a @lunanoa.12</a>
   </div>
 </section>
+<section class="view" id="v-sobre"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_sobre_mi">Sobre mí</h2></div>
+  <div class="about" id="about"></div>
+  <div class="steps"><a class="big ig" href="https://ig.me/m/lunanoa.12" target="_blank" rel="noopener" data-t="boton_pedir">Escribir a @lunanoa.12</a></div>
+</section>
 </div>
 
 <div class="tabs"><nav id="tabs">
@@ -201,6 +208,7 @@ button{cursor:pointer}
   <button data-v="kits"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>Kits</button>
   <button data-v="telas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16"/></svg>Telas</button>
   <button data-v="pedir"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Pedir</button>
+  <button data-v="sobre" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="pestana_sobre_mi">Sobre mí</span></button>
 </nav></div>
 
 <div class="layer" id="search" role="dialog" aria-label="Buscar">
@@ -371,15 +379,16 @@ $('q').addEventListener('input',renderSearch);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 function route(){
   const h=location.hash.slice(1);if(!h)return;const H=h.toUpperCase();
-  if(['kits','telas','pedir'].includes(h)){go(h);return}
+  if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120803';
+const TPL='2026120901';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
   document.querySelectorAll('[data-t]').forEach(e=>{const v=TX[e.dataset.t];if(v)e.textContent=v.replace(/\{bordado\}/g,B)});
   document.querySelectorAll('.ig').forEach(e=>e.href=IG());
+  {const ab=(TX.sobre_mi||'').replace(/\{bordado\}/g,B).trim();$('about').innerHTML=ab.split(/\s*(?:\n|\/\/)\s*/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#tabs [data-v="sobre"]').hidden=!ab;if(!ab&&view==='sobre')go('inicio')}
   document.querySelectorAll('.bord').forEach(e=>e.textContent=B);
   const steps=[1,2,3,4,5,6,7,8].map(i=>TX['paso_'+i]).filter(Boolean);
   if(steps.length)$('steps').innerHTML=steps.map((s,i)=>{s=s.replace(/\{bordado\}/g,B);const j=s.indexOf(':');const h=j>0?s.slice(0,j):'',x=j>0?s.slice(j+1).trim():s;return`<div class="step"><i>${i<4||steps.length<5?i+1:'✦'}</i><div>${h?`<b>${esc(h)}</b>`:''}${esc(x)}</div></div>`}).join('')+$('steps').querySelector('.ig').outerHTML;
