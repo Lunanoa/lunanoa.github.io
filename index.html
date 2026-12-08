@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120903';
+const TPL='2026120904';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
@@ -410,7 +410,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
     cards=[x&&{title:x.name,sub:`${eur(x.price)} · ${x.note||'Edición de Navidad'}`,to:{t:'f',v:'Navidad'},img:x.img||D.hero,style:'foto'},
       kb&&{title:'Kits de bebé con su nombre',sub:'Desde '+eur(Math.min(...D.kits.filter(k=>/beb/i.test(k.name)).map(kitPrice).filter(x=>x!=null))),to:{t:'k',v:kb.id},img:kb.img,style:'foto'},
       {title:'Bordamos su nombre',sub:`Por ${B} por pieza · fundas a medida · detalles para eventos`,to:{t:'v',v:'pedir'},style:'liso'}].filter(Boolean)}
-  const att=t=>t.t==='f'?`data-go="f:${esc(t.v)}"`:t.t==='v'?`data-go="${esc(t.v)}"`:t.t==='p'?`data-id="${esc(t.v)}"`:`data-kit="${esc(t.v)}"`;
+  const att=t=>t.t==='n'?'tabindex="-1" style="cursor:default"':t.t==='f'?`data-go="f:${esc(t.v)}"`:t.t==='v'?`data-go="${esc(t.v)}"`:t.t==='p'?`data-id="${esc(t.v)}"`:`data-kit="${esc(t.v)}"`;
   $('promo').innerHTML=cards.map((c,i)=>`<button class="pc${c.style==='liso'||!c.img?' light':''}" ${att(c.to)}>${c.style!=='liso'&&c.img?`<img src="img/${esc(c.img)}" alt="" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}>`:''}<b>${esc(c.title)}</b>${c.sub?`<small>${esc(c.sub.replace(/\{bordado\}/g,B))}</small>`:''}</button>`).join('');
   $('promo').style.display=cards.length?'':'none';
   $('kitlist').innerHTML=D.kits.map(kitCard).join('');
