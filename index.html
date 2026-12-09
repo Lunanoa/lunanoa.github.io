@@ -168,7 +168,7 @@ button{cursor:pointer}
 .bar{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--sb));display:grid;gap:8px;box-shadow:0 -6px 20px rgb(0 0 0/.06)}
 .bar .t{display:flex;justify-content:space-between;font-size:14px}
 .bar .t b{color:var(--wine);font-size:17px}
-.bar .bb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar .bb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bar .bb[hidden],.bar [hidden]{display:none}.bar .bb .big{padding:0 10px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .note{font-size:12.5px;color:var(--soft)}
@@ -307,11 +307,11 @@ function openSheet(html,hash){
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
 const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cats||[o.cat]).includes(p.cat)).slice(0,8);
 const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
-const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><button class="big" id="add" type="button">Añadir a la cesta</button></div>`;
+const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><button class="big" id="add" type="button">Añadir a la cesta</button><div class="bb" id="after" hidden><button class="big out" id="seguir" type="button">Seguir comprando</button><button class="big" id="vercesta" type="button">Ver la cesta</button></div></div>`;
 function wire(name,base,withName,id){
   let fab='';const fn=$('fn'),tot=$('tot');
   const total=()=>base==null?null:fn&&fn.value.trim()?(withName??base+(D.bordado||0)):base;
-  const addTxt=base==null?'Añadir a la cesta · a consultar':'Añadir a la cesta';const rst=()=>{const a=$('add');if(a&&a.dataset.done){delete a.dataset.done;a.textContent=addTxt}};$('add').textContent=addTxt;$('sheet').oninput=rst;const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=e=>{upd();rst()};
+  const addTxt=base==null?'Añadir a la cesta · a consultar':'Añadir a la cesta';const rst=()=>{const a=$('add');if(a&&a.hidden){a.hidden=false;$('after').hidden=true;$('tl').textContent='Total'}};$('add').textContent=addTxt;$('sheet').oninput=rst;const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=e=>{upd();rst()};
   setFab=name=>{if(!$('fsw'))return;fab=name;rst();$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
     curFab=fab;const i=D.fabrics.findIndex(f=>f.name===fab),pv=$('fprev');pv.classList.toggle('empty-sel',!fab);
     if(fab&&i<0){pv.dataset.mix='1';delete pv.dataset.lbi;pv.innerHTML=`<div class="mixpv" style="height:100%;aspect-ratio:auto;border-radius:0">${mixHTML(fab.split(' + '))}</div><span>${esc(fab)}</span><em>Cambiar ✎</em>`}
@@ -319,7 +319,8 @@ function wire(name,base,withName,id){
     const t=$('fsw').querySelector('[aria-pressed=true]');t&&t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})};
   curFab='';if($('fsw')){$('fsw').onclick=e=>{const b=e.target.closest('[data-fab]');if(!b)return;setFab(b.getAttribute('aria-pressed')==='true'?'':b.dataset.fab)};if(prefFab)setFab(prefFab)}
   const det=()=>{const dw=$('dw')?.value.trim().replace('.',','),dh=$('dh')?.value.trim().replace('.',','),dm=$('dw')?(dw&&dh?` a medida para ${devN(name)==='tablet'?'una tablet':'un '+devN(name)} de ${dw} x ${dh} cm (ancho x alto)`:` a medida (os paso las medidas de mi ${devN(name)})`):'';return `${dm}${fab?` en tela ${fab}`:''}${fn&&fn.value.trim()?` con el nombre "${fn.value.trim()}" bordado`:''}`};
-  $('add').onclick=()=>{const a=$('add');if(a.dataset.done){closeLayer($('sheet'));go('pedir');return}cartAdd({id,name,det:det(),unit:total()});a.dataset.done=1;a.textContent='✓ Añadido · Ver la cesta';toast('Añadido a la cesta')};
+  $('add').onclick=()=>{cartAdd({id,name,det:det(),unit:total()});$('add').hidden=true;$('after').hidden=false;$('tl').textContent='✓ Añadido a la cesta';const n=CART.reduce((a,c)=>a+c.q,0);$('vercesta').textContent='Ver la cesta ('+n+')'};
+  $('seguir').onclick=()=>closeLayer($('sheet'));$('vercesta').onclick=()=>{closeLayer($('sheet'));go('pedir')};
 }
 const heroImg=x=>`<img class="hero" src="img/${esc(x.img)}" alt="${esc(x.name)}" decoding="async" style="background:var(--cream) url('img/s/${esc(x.img)}') center/cover">`;
 const gal=x=>!(x.imgs&&x.imgs.length)?heroImg(x):`<div class="gal"><div class="gs">${heroImg(x)}${x.imgs.map(f=>`<img class="hero xt" src="img/${esc(f)}" alt="${esc(x.name)}" loading="lazy" decoding="async">`).join('')}</div><div class="dots">${[x.img,...x.imgs].map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="ga prev" type="button" aria-label="Foto anterior" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ga next" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
@@ -406,7 +407,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120910';
+const TPL='2026120911';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
