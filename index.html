@@ -364,18 +364,19 @@ function mixUpd(){
   const ns=[mixA,mixB].filter(Boolean);
   $('mixpv').innerHTML=ns.length?mixHTML(ns):'<span class="lab">Elige la tela 1</span>';
   $('mixn').textContent=ns.join(' + ');$('mixok').disabled=!mixA;
+  $('mixok').textContent=!mixA?'Elige una tela':!mixCtx?'Guardar y elegir pieza':mixB?'Elegir esta combinación':'Elegir esta tela';
 }
 function openMix(ctx){
   mixCtx=ctx;const cur=ctx&&curFab&&!D.fabrics.some(f=>f.name===curFab)?curFab:prefFab,ps=(cur||'').split(' + ');
   mixA=SW().some(f=>f.name===ps[0])?ps[0]:'';mixB=SW().some(f=>f.name===ps[1])?ps[1]:'';
   $('mix1').innerHTML=mixChips('m1',mixA);$('mix2').innerHTML=mixChips('m2',mixB);mixUpd();
-  $('mixok').textContent=ctx?'Elegir esta combinación':'Guardar y elegir pieza';$('mix').classList.add('on');
+  $('mix').classList.add('on');
 }
 $('mix1').onclick=e=>{const b=e.target.closest('[data-m1]');if(b){mixA=b.dataset.m1;mixUpd()}};
 $('mix2').onclick=e=>{const b=e.target.closest('[data-m2]');if(b){mixB=b.dataset.m2;mixUpd()}};
 $('mixc').onclick=()=>$('mix').classList.remove('on');
 $('mixok').onclick=()=>{const n=[mixA,mixB].filter(Boolean).join(' + ');if(!n)return;$('mix').classList.remove('on');
-  if(mixCtx&&setFab&&$('fsw')){setFab(n);toast('Tela elegida: '+n)}else{prefFab=n;toast('Guardada: '+n+'. Elige una pieza y ya estará puesta.');go('inicio')}};
+  if(mixCtx&&setFab&&$('fsw')){setFab(n);toast((mixB?'Combinación elegida: ':'Tela elegida: ')+n)}else{prefFab=n;toast('Guardada: '+n+'. Elige una pieza y ya estará puesta.');go('inicio')}};
 function openLb(i,pick,list){
   LB=list||D.fabrics;lbPick=pick;$('lbs').innerHTML=LB.map(f=>`<figure>${f.img?`<img src="img/${esc(f.img)}" alt="${esc(f.name)}" loading="lazy" decoding="async">`:''}</figure>`).join('');
   $('lbpick').style.display=pick?'':'none';$('lbx').classList.add('on');
@@ -407,7 +408,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120912';
+const TPL='2026120913';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
