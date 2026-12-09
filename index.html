@@ -136,7 +136,7 @@ button{cursor:pointer}
 .fld{margin:14px 0 0}
 .dims{display:flex;align-items:center;gap:8px}.dims input{flex:0 0 96px;width:96px!important;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}.dims input:focus{border-color:var(--wine);outline:none}.dims span{color:var(--soft)}
 .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.ferr{color:#b3261e;font-size:13px;font-weight:600;margin:-2px 0 8px}.fld.err .fprev{outline:2px solid #b3261e;outline-offset:2px}.fld.err>label{color:#b3261e}
-.fsw{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.fsw{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
 .fsw::-webkit-scrollbar{display:none}
 .fsw button{flex:none;width:84px;overflow-wrap:anywhere;background:none;border:0;padding:0;font-size:11.5px;line-height:1.2;text-align:center}
 .fsw i{display:block;width:84px;height:84px;border-radius:12px;overflow:hidden;border:2px solid transparent;margin-bottom:4px;background:var(--cream)}
@@ -306,7 +306,7 @@ function openSheet(html,hash){
 }
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
 const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cats||[o.cat]).includes(p.cat)).slice(0,8);
-const fabricPick=()=>`<div class="fld" id="ffld"><label>${esc(T('elige_tela','Escoge tu tela o crea tu combinación'))} <span class="note" id="ftn"></span></label><p class="ferr" id="ferr" hidden>Elige una tela para poder añadirlo a la cesta.</p><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
+const fabricPick=()=>`<div class="fld" id="ffld"><label>${esc(T('elige_tela','Escoge tu tela o crea tu combinación'))} <span class="note" id="ftn"></span></label><p class="ferr" id="ferr" hidden>Elige una tela para poder añadirlo a la cesta.</p><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
 const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><button class="big" id="add" type="button">Añadir a la cesta</button><div class="bb" id="after" hidden><button class="big out" id="seguir" type="button">Seguir comprando</button><button class="big" id="vercesta" type="button">Ver la cesta</button></div></div>`;
 function wire(name,base,withName,id){
   let fab='';const fn=$('fn'),tot=$('tot');
@@ -408,7 +408,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120913';
+const TPL='2026120914';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
