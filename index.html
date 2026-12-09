@@ -100,6 +100,10 @@ button{cursor:pointer}
 .about p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--soft)}
 .tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--soft)}
 .tabs button[aria-current=page]{color:var(--wine)}
+.tabs button{position:relative}.tabs .cnt{position:absolute;top:5px;left:50%;margin-left:5px;min-width:17px;height:17px;border-radius:9px;background:var(--wine);color:#fff;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}.tabs .cnt[hidden]{display:none}
+.cart{padding:0 16px}.ci{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.cd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cd b{font-weight:600;color:var(--ink);font-size:15px}.cd small{color:var(--soft);font-size:13px;line-height:1.35}.cp{color:var(--wine);font-weight:600;font-size:14px}
+.cq{display:flex;align-items:center;gap:8px;flex:none}.cq button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:17px;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}.cq span{min-width:16px;text-align:center;font-weight:600}
+.ctot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 12px;font-size:15px}.ctot b{color:var(--wine);font-size:19px}.cbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ch{margin:10px 0 0}.lnk{background:none;border:0;color:var(--wine);text-decoration:underline;padding:0;font:inherit}.cempty{color:var(--soft);padding:4px 0}.cempty .big{margin-top:12px;width:100%}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .layer{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
 .layer.on{display:flex}
@@ -189,7 +193,9 @@ button{cursor:pointer}
 </section>
 <section class="view" id="v-kits"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_kits">Kits a juego</h2><span data-t="sub_kits">Todo en la misma tela</span></div><div class="kits" id="kitlist"></div></section>
 <section class="view" id="v-telas"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_telas">Telas</h2><span data-t="sub_telas">Vichy con flores</span></div><div class="fabrics" id="fablist"></div><div id="swlist"></div></section>
-<section class="view" id="v-pedir"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_pedir">Cómo pedir</h2></div>
+<section class="view" id="v-pedir"><div class="sec" style="padding-top:16px"><h2 data-t="titulo_cesta">Tu cesta</h2></div>
+  <div class="cart" id="cart"></div>
+  <div class="sec" style="padding-top:22px"><h2 data-t="titulo_pedir">Cómo pedir</h2></div>
   <div class="steps" id="steps">
     <div class="step"><i>1</i><div><b>Elige</b>la pieza o el kit y tu tela favorita.</div></div>
     <div class="step"><i>2</i><div><b>Personaliza</b>con nombre o inicial bordados por <span class="bord"></span> por pieza. Fundas a medida.</div></div>
@@ -210,7 +216,7 @@ button{cursor:pointer}
   <button data-v="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</button>
   <button data-v="kits"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>Kits</button>
   <button data-v="telas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16"/></svg>Telas</button>
-  <button data-v="pedir"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Pedir</button>
+  <button data-v="pedir"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span data-t="pestana_cesta">Cesta</span><span class="cnt" id="ccnt" hidden></span></button>
   <button data-v="sobre" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="pestana_sobre_mi">Sobre mí</span></button>
 </nav></div>
 
@@ -242,6 +248,20 @@ const card=p=>`<button class="card" data-id="${esc(p.id)}">${ph(p)}<span class="
 const kitPrice=k=>k.price??(k.items.some(i=>byId(i)&&byId(i).price==null)?null:k.items.reduce((a,i)=>a+(byId(i)?.price||0),0));
 const kitCard=k=>`<button class="kit" data-kit="${esc(k.id)}"><div class="ph">${img(k.img,k.name,k.name)}</div><div><h3>${esc(k.name)}</h3><div class="pr">${pr(kitPrice(k))}${k.priceName?` · con nombre ${eur(k.priceName)}`:''}</div><div class="it">${k.items.map(i=>esc(byId(i)?.name)).join(' · ')}</div></div></button>`;
 const inF=(p,f)=>f==='Todo'||(p.cats||[p.cat]).includes(f)||(f==='Novedades'&&p.nuevo);
+let CART=[];try{CART=JSON.parse(localStorage.getItem('lnCesta')||'[]')||[]}catch(e){CART=[]}
+const cartSave=()=>{try{localStorage.setItem('lnCesta',JSON.stringify(CART))}catch(e){}badge()};
+function badge(){const n=CART.reduce((a,x)=>a+x.q,0),b=$('ccnt');if(b){b.textContent=n;b.hidden=!n}}
+function cartAdd(it){const key=it.id+'|'+it.det,x=CART.find(c=>c.key===key);if(x)x.q++;else CART.push({key,...it,q:1});cartSave()}
+function cartTot(){return{tot:CART.filter(x=>x.unit!=null).reduce((a,x)=>a+x.unit*x.q,0),unk:CART.some(x=>x.unit==null)}}
+function cartMsg(){const {tot,unk}=cartTot();const lines=CART.map(x=>`• ${x.q>1?x.q+' × ':''}${x.name}${x.det}${x.unit==null?' (precio a consultar)':` — ${eur(x.unit*x.q)}`}`).join('\n');
+  const ped='\n'+lines+`\nTotal: ${eur(tot)}${unk?' + piezas a consultar':''}\n`;const m=T('mensaje','Hola Lunanoa 🌙 Me gustaría pedir: {pedido}. ¿Me decís plazo y entrega?');
+  return m.includes('{pedido}')?m.replace('{pedido}',ped).replace(/\n\s*[.,]\s*/,'\n'):m+'\n'+ped}
+function renderCart(){const el=$('cart');if(!el)return;
+  if(!CART.length){el.innerHTML=`<div class="cempty"><p>${esc(T('cesta_vacia','Tu cesta está vacía. Elige una pieza, personalízala y pulsa «Añadir a la cesta».'))}</p><button class="big out" type="button" data-cgo>Ver las piezas</button></div>`;return}
+  const {tot,unk}=cartTot();
+  el.innerHTML=CART.map((x,i)=>`<div class="ci"><div class="cd"><b>${esc(x.name)}</b>${x.det.trim()?`<small>${esc(x.det.trim())}</small>`:''}<span class="cp">${x.unit==null?'A consultar':eur(x.unit*x.q)}</span></div><div class="cq"><button type="button" data-cq="${i}" data-d="-1" aria-label="${x.q>1?'Quitar uno':'Quitar de la cesta'}">${x.q>1?'−':'🗑'}</button><span>${x.q}</span><button type="button" data-cq="${i}" data-d="1" aria-label="Añadir uno">+</button></div></div>`).join('')
+   +`<div class="ctot"><span>Total</span><b>${eur(tot)}${unk?' + a consultar':''}</b></div><div class="cbtn"><button class="big" type="button" id="ccopy">Copiar pedido</button><a class="big out ig" href="${IG()}" target="_blank" rel="noopener">Abrir Instagram</a></div><p class="note ch">${esc(T('cesta_ayuda','Copia el pedido, abre Instagram y pégalo en el chat. Te confirmamos plazo y entrega.'))} <button type="button" class="lnk" data-cclear>Vaciar cesta</button></p>`;
+  $('ccopy').onclick=async()=>{const m=cartMsg();try{await navigator.clipboard.writeText(m);toast('Pedido copiado. Abre Instagram y pégalo en el chat.')}catch(e){toast(m)}}}
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
 
 function renderGrid(){
@@ -254,6 +274,7 @@ function setFilter(f,scroll){filt=f;go('inicio',true);renderGrid();if(scroll)$('
 
 function go(v,keep){
   if(v==='buscar'){openSearch();return}
+  if(v==='pedir')renderCart();
   view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('chips').style.display=v==='inicio'?'':'none';
@@ -286,19 +307,19 @@ function openSheet(html,hash){
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
 const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cats||[o.cat]).includes(p.cat)).slice(0,8);
 const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
-const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><div class="bb"><button class="big" id="copy" type="button">Copiar pedido</button><a class="big out" href="${IG()}" target="_blank" rel="noopener">Abrir Instagram</a></div></div>`;
-function wire(name,base,withName){
+const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><button class="big" id="add" type="button">Añadir a la cesta</button></div>`;
+function wire(name,base,withName,id){
   let fab='';const fn=$('fn'),tot=$('tot');
   const total=()=>base==null?null:fn&&fn.value.trim()?(withName??base+(D.bordado||0)):base;
-  if(base==null){$('copy').textContent='Pedir presupuesto'}const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=upd;
-  setFab=name=>{if(!$('fsw'))return;fab=name;$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
+  const addTxt=base==null?'Añadir a la cesta · a consultar':'Añadir a la cesta';const rst=()=>{const a=$('add');if(a&&a.dataset.done){delete a.dataset.done;a.textContent=addTxt}};$('add').textContent=addTxt;$('sheet').oninput=rst;const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=e=>{upd();rst()};
+  setFab=name=>{if(!$('fsw'))return;fab=name;rst();$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'· elige una (opcional)';
     curFab=fab;const i=D.fabrics.findIndex(f=>f.name===fab),pv=$('fprev');pv.classList.toggle('empty-sel',!fab);
     if(fab&&i<0){pv.dataset.mix='1';delete pv.dataset.lbi;pv.innerHTML=`<div class="mixpv" style="height:100%;aspect-ratio:auto;border-radius:0">${mixHTML(fab.split(' + '))}</div><span>${esc(fab)}</span><em>Cambiar ✎</em>`}
     else{delete pv.dataset.mix;const j=Math.max(0,i),f=D.fabrics[j];pv.dataset.lbi=j;pv.innerHTML=`${img(f?.img,'','')}<span>${esc(fab?f.name:'Toca una tela para verla')}</span><em>Ver en grande ⤢</em>`}
     const t=$('fsw').querySelector('[aria-pressed=true]');t&&t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})};
   curFab='';if($('fsw')){$('fsw').onclick=e=>{const b=e.target.closest('[data-fab]');if(!b)return;setFab(b.getAttribute('aria-pressed')==='true'?'':b.dataset.fab)};if(prefFab)setFab(prefFab)}
-  const msg=()=>{const dw=$('dw')?.value.trim().replace('.',','),dh=$('dh')?.value.trim().replace('.',','),dm=$('dw')?(dw&&dh?` a medida para ${devN(name)==='tablet'?'una tablet':'un '+devN(name)} de ${dw} x ${dh} cm (ancho x alto)`:` a medida (os paso las medidas de mi ${devN(name)})`):'';const ped=`${name}${dm}${fab?` en tela ${fab}`:''}${fn&&fn.value.trim()?` con el nombre "${fn.value.trim()}" bordado`:''}${total()==null?' (precio a consultar)':`. Total ${eur(total())}`}`;const m=T('mensaje','Hola Lunanoa 🌙 Me gustaría pedir: {pedido}. ¿Me decís plazo y entrega?');return m.includes('{pedido}')?m.replace('{pedido}',ped).replace(/\.\s*\./g,'.'):m+' '+ped};
-  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());toast('Pedido copiado. Abre Instagram y pégalo en el chat.')}catch(e){toast(msg())}};
+  const det=()=>{const dw=$('dw')?.value.trim().replace('.',','),dh=$('dh')?.value.trim().replace('.',','),dm=$('dw')?(dw&&dh?` a medida para ${devN(name)==='tablet'?'una tablet':'un '+devN(name)} de ${dw} x ${dh} cm (ancho x alto)`:` a medida (os paso las medidas de mi ${devN(name)})`):'';return `${dm}${fab?` en tela ${fab}`:''}${fn&&fn.value.trim()?` con el nombre "${fn.value.trim()}" bordado`:''}`};
+  $('add').onclick=()=>{const a=$('add');if(a.dataset.done){closeLayer($('sheet'));go('pedir');return}cartAdd({id,name,det:det(),unit:total()});a.dataset.done=1;a.textContent='✓ Añadido · Ver la cesta';toast('Añadido a la cesta')};
 }
 const heroImg=x=>`<img class="hero" src="img/${esc(x.img)}" alt="${esc(x.name)}" decoding="async" style="background:var(--cream) url('img/s/${esc(x.img)}') center/cover">`;
 const gal=x=>!(x.imgs&&x.imgs.length)?heroImg(x):`<div class="gal"><div class="gs">${heroImg(x)}${x.imgs.map(f=>`<img class="hero xt" src="img/${esc(f)}" alt="${esc(x.name)}" loading="lazy" decoding="async">`).join('')}</div><div class="dots">${[x.img,...x.imgs].map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="ga prev" type="button" aria-label="Foto anterior" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ga next" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
@@ -315,7 +336,7 @@ function openProduct(id){
   ${(()=>{const sm=similar(p);return sm.length?`<h3 class="rt">También te puede gustar</h3><div class="row">${sm.map(card).join('')}</div>`:''})()}
   ${kits.length?`<h3 class="rt">Va en estos kits</h3><div class="kits" style="padding:0">${kits.slice(0,3).map(kitCard).join('')}</div>`:''}</div></div>
   ${p.soldout?'':orderBar(null)}`,p.id.toLowerCase());
-  if(!p.soldout)wire(p.name,p.price,null);galWire();
+  if(!p.soldout)wire(p.name,p.price,null,p.id);galWire();
 }
 function openKit(id){
   const k=D.kits.find(x=>x.id===id);if(!k)return;const base=kitPrice(k);
@@ -324,7 +345,7 @@ function openKit(id){
   <p class="note" style="margin-top:6px">${k.idea?'Precio = suma de las piezas.':'Precio especial de pack.'} Todo en la misma tela.</p>
   ${fabricPick()}<div class="fld"><label for="fn">Nombre bordado <span class="note">· opcional${k.priceName?'':`, +${eur(D.bordado)}`}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>
   <h3 class="rt">Qué incluye</h3><div class="row">${k.items.map(byId).filter(Boolean).map(card).join('')}</div></div></div>${orderBar(k.priceName)}`,k.id.toLowerCase());
-  wire(k.name,base,k.priceName);galWire();
+  wire(k.name,base,k.priceName,k.id);galWire();
 }
 function openFabric(id){
   const f=D.fabrics.find(x=>x.id===id);if(!f)return;
@@ -385,12 +406,14 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120909';
+const TPL='2026120910';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
   document.querySelectorAll('[data-t]').forEach(e=>{const v=TX[e.dataset.t];if(v)e.textContent=v.replace(/\{bordado\}/g,B)});
   document.querySelectorAll('.ig').forEach(e=>e.href=IG());
+  badge();$('cart').onclick=e=>{const q=e.target.closest('[data-cq]');if(q){const i=+q.dataset.cq,x=CART[i];if(!x)return;x.q+=+q.dataset.d;if(x.q<1)CART.splice(i,1);cartSave();renderCart();return}
+    if(e.target.closest('[data-cclear]')){CART=[];cartSave();renderCart();return}if(e.target.closest('[data-cgo]'))go('inicio')};if(view==='pedir')renderCart();
   {const ab=(TX.sobre_mi||'').replace(/\{bordado\}/g,B).trim();$('about').innerHTML=ab.split(/\s*(?:\n|\/\/)\s*/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#tabs [data-v="sobre"]').hidden=!ab;if(!ab&&view==='sobre')go('inicio')}
   document.querySelectorAll('.bord').forEach(e=>e.textContent=B);
   const steps=[1,2,3,4,5,6,7,8].map(i=>TX['paso_'+i]).filter(Boolean);
