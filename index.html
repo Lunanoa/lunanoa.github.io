@@ -118,7 +118,7 @@ button{cursor:pointer}
 .res .p{color:var(--wine);font-weight:700;white-space:nowrap}
 .sheet .lb{padding-bottom:calc(150px + var(--sb))}
 .sheet .hero{aspect-ratio:1;max-height:56vh;width:100%;object-fit:cover;display:block;background:var(--cream)}
-.gal{position:relative}.gal .gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gal .gs::-webkit-scrollbar{display:none}.gal .gs img{flex:0 0 100%;scroll-snap-align:center}.gal .gs img.xt{object-fit:contain}.gal .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}.gal .dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255/.6);box-shadow:0 0 2px rgb(0 0 0/.4)}.gal .dots i.on{background:#fff}
+.gal{position:relative}.gal .gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gal .gs::-webkit-scrollbar{display:none}.gal .gs img{flex:0 0 100%;scroll-snap-align:center}.gal .gs img.xt{object-fit:contain}.gal .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}.gal .dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255/.8);box-shadow:0 0 0 1px rgb(0 0 0/.22)}.gal .dots i.on{background:var(--wine);box-shadow:0 0 0 1px rgb(255 255 255/.8)}
 .gal .ga{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255/.85);box-shadow:0 1px 6px rgb(0 0 0/.25);display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0;transition:opacity .2s}
 .gal .ga svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .gal .ga.prev{left:10px}.gal .ga.next{right:10px}.gal .ga[hidden]{display:flex;opacity:0;pointer-events:none}
@@ -385,7 +385,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120908';
+const TPL='2026120909';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
