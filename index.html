@@ -238,7 +238,7 @@ const ph=p=>`<div class="ph">${img(p.img,p.name,p.name)}${p.soldout?'<span class
 const card=p=>`<button class="card" data-id="${esc(p.id)}">${ph(p)}<span class="n">${esc(p.name)}</span><span class="p">${pr(p.price)}</span></button>`;
 const kitPrice=k=>k.price??(k.items.some(i=>byId(i)&&byId(i).price==null)?null:k.items.reduce((a,i)=>a+(byId(i)?.price||0),0));
 const kitCard=k=>`<button class="kit" data-kit="${esc(k.id)}"><div class="ph">${img(k.img,k.name,k.name)}</div><div><h3>${esc(k.name)}</h3><div class="pr">${pr(kitPrice(k))}${k.priceName?` · con nombre ${eur(k.priceName)}`:''}</div><div class="it">${k.items.map(i=>esc(byId(i)?.name)).join(' · ')}</div></div></button>`;
-const inF=(p,f)=>f==='Todo'||p.cat===f||(f==='Novedades'&&p.nuevo);
+const inF=(p,f)=>f==='Todo'||(p.cats||[p.cat]).includes(f)||(f==='Novedades'&&p.nuevo);
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
 
 function renderGrid(){
@@ -267,7 +267,7 @@ function renderSearch(){
   $('sug').innerHTML='';
   const words=t.split(/\s+/);
   const hit=s=>words.every(w=>norm(s).includes(w));
-  const ps=D.products.filter(p=>hit([p.name,p.cat,p.desc,p.nuevo?'novedad novedades nuevo':'',p.jeysa?'jeysa':''].join(' ')));
+  const ps=D.products.filter(p=>hit([p.name,(p.cats||[p.cat]).join(' '),p.desc,p.nuevo?'novedad novedades nuevo':'',p.jeysa?'jeysa':''].join(' ')));
   const ks=D.kits.filter(k=>hit(k.name+' kit pack '+k.items.map(i=>byId(i)?.name).join(' ')));
   const fs=D.fabrics.filter(f=>hit(f.name+' tela '+f.type));
   const rows=[...ps.map(p=>`<li><button data-id="${esc(p.id)}"><div class="ph">${img(p.img,'',p.name,'xs')}</div><span>${esc(p.name)}<small>${esc(p.cat)}${p.soldout?' · Agotado':''}</small></span><span class="p">${pr(p.price)}</span></button></li>`),
@@ -281,7 +281,7 @@ function openSheet(html,hash){
   if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash);
 }
 function closeLayer(L){L.classList.remove('on');if(L.id==='sheet'){document.body.style.overflow='';const h=view==='inicio'?'':'#'+view;history.replaceState(null,'',h||location.pathname+location.search)}}
-const similar=p=>D.products.filter(o=>o.id!==p.id&&o.cat===p.cat).slice(0,8);
+const similar=p=>D.products.filter(o=>o.id!==p.id&&(o.cats||[o.cat]).includes(p.cat)).slice(0,8);
 const fabricPick=()=>`<div class="fld"><label>Tela <span class="note" id="ftn">· elige una (opcional)</span></label><button type="button" class="fprev empty-sel" id="fprev" data-lbi="0" data-pick="1">${img(D.fabrics[0]?.img,'','')}<span>Toca una tela para verla</span><em>Ver en grande ⤢</em></button><div class="fsw" id="fsw">${D.fabrics.map(f=>`<button type="button" data-fab="${esc(f.name)}" aria-pressed="false"><i>${img(f.img,'','','xs')}</i>${esc(f.name).replace('/','/\u200b')}</button>`).join('')}</div>${SW().length?`<button type="button" class="mixbtn" data-mixopen="1">＋ ${esc(T('boton_combinar','Crea tu combinación'))}</button>`:''}</div>`;
 const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</span><b id="tot"></b></div><div class="bb"><button class="big" id="copy" type="button">Copiar pedido</button><a class="big out" href="${IG()}" target="_blank" rel="noopener">Abrir Instagram</a></div></div>`;
 function wire(name,base,withName){
@@ -382,7 +382,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120906';
+const TPL='2026120907';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
