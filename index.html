@@ -119,6 +119,9 @@ button{cursor:pointer}
 .sheet .lb{padding-bottom:calc(150px + var(--sb))}
 .sheet .hero{aspect-ratio:1;max-height:56vh;width:100%;object-fit:cover;display:block;background:var(--cream)}
 .gal{position:relative}.gal .gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gal .gs::-webkit-scrollbar{display:none}.gal .gs img{flex:0 0 100%;scroll-snap-align:center}.gal .gs img.xt{object-fit:contain}.gal .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}.gal .dots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255/.6);box-shadow:0 0 2px rgb(0 0 0/.4)}.gal .dots i.on{background:#fff}
+.gal .ga{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255/.85);box-shadow:0 1px 6px rgb(0 0 0/.25);display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0;transition:opacity .2s}
+.gal .ga svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gal .ga.prev{left:10px}.gal .ga.next{right:10px}.gal .ga[hidden]{display:flex;opacity:0;pointer-events:none}
 .sheet .x{position:absolute;top:calc(10px + var(--st));right:10px;z-index:3;background:var(--card);box-shadow:0 2px 10px rgb(0 0 0/.15)}
 .sb{padding:16px 16px 0}
 .sb .c{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
@@ -298,8 +301,8 @@ function wire(name,base,withName){
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());toast('Pedido copiado. Abre Instagram y pégalo en el chat.')}catch(e){toast(msg())}};
 }
 const heroImg=x=>`<img class="hero" src="img/${esc(x.img)}" alt="${esc(x.name)}" decoding="async" style="background:var(--cream) url('img/s/${esc(x.img)}') center/cover">`;
-const gal=x=>!(x.imgs&&x.imgs.length)?heroImg(x):`<div class="gal"><div class="gs">${heroImg(x)}${x.imgs.map(f=>`<img class="hero xt" src="img/${esc(f)}" alt="${esc(x.name)}" loading="lazy" decoding="async">`).join('')}</div><div class="dots">${[x.img,...x.imgs].map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div></div>`;
-function galWire(){const g=$('sheet').querySelector('.gs');if(!g)return;const d=[...$('sheet').querySelectorAll('.dots i')];g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);d.forEach((x,j)=>x.classList.toggle('on',i===j))}}
+const gal=x=>!(x.imgs&&x.imgs.length)?heroImg(x):`<div class="gal"><div class="gs">${heroImg(x)}${x.imgs.map(f=>`<img class="hero xt" src="img/${esc(f)}" alt="${esc(x.name)}" loading="lazy" decoding="async">`).join('')}</div><div class="dots">${[x.img,...x.imgs].map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div><button class="ga prev" type="button" aria-label="Foto anterior" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ga next" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+function galWire(){const g=$('sheet').querySelector('.gs');if(!g)return;const d=[...$('sheet').querySelectorAll('.dots i')],pv=$('sheet').querySelector('.ga.prev'),nx=$('sheet').querySelector('.ga.next'),n=d.length;const upd=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);d.forEach((x,j)=>x.classList.toggle('on',i===j));pv.hidden=i<=0;nx.hidden=i>=n-1};const mv=k=>e=>{e.stopPropagation();const i=Math.round(g.scrollLeft/g.clientWidth);g.scrollTo({left:Math.max(0,Math.min(n-1,i+k))*g.clientWidth,behavior:'smooth'})};pv.onclick=mv(-1);nx.onclick=mv(1);g.onscroll=upd;upd()}
 const devN=n=>/tablet/i.test(n)?'tablet':/ebook|kindle|e-book/i.test(n)?'ebook':/ordenador|port[aá]til/i.test(n)?'ordenador':'aparato';
 const dev=p=>devN(p.name);
 const dimsField=p=>!/medida/i.test(p.size||'')?'':`<div class="fld"><label>Medidas de tu ${dev(p)} <span class="note">· en cm, para hacer la funda a medida</span></label><div class="dims"><input id="dw" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Ancho"><span>×</span><input id="dh" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Alto"><span>cm</span></div><p class="note" style="margin:6px 0 0">Mide tu ${dev(p)}, no la funda: de lado a lado (ancho) y de arriba abajo (alto).</p></div>`;
@@ -382,7 +385,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120907';
+const TPL='2026120908';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
