@@ -39,10 +39,10 @@ button{cursor:pointer}
 .promo::-webkit-scrollbar{display:none}
 .pc{flex:0 0 86%;scroll-snap-align:start;border-radius:16px;min-height:150px;position:relative;overflow:hidden;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;border:0;text-align:left;background:var(--wd)}
 .pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pc::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgb(45 30 22/.72));z-index:1}
+.pc::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(30 20 15/0) 25%,rgb(30 20 15/.38) 55%,rgb(30 20 15/.86) 100%);z-index:1}
 .pc>*{position:relative;z-index:2}
-.pc b{font:500 23px/1.1 Spectral,serif}
-.pc small{font-size:13.5px;opacity:.95;margin-top:4px}
+.pc b{font:600 24px/1.1 Spectral,serif;text-shadow:0 1px 2px rgb(0 0 0/.55),0 0 14px rgb(0 0 0/.35)}
+.pc small{font-size:14px;font-weight:600;margin-top:5px;text-shadow:0 1px 2px rgb(0 0 0/.6),0 0 10px rgb(0 0 0/.35)}.pc.light b,.pc.light small{text-shadow:none}
 .pc.light{background:var(--cream);color:var(--ink)}.pc.light::before{display:none}
 .sec{display:flex;align-items:baseline;justify-content:space-between;padding:6px 14px 8px}
 .sec h2{font-size:22px}
@@ -154,7 +154,7 @@ button{cursor:pointer}
 .lbx .lh2 b{font:500 20px Spectral,serif}
 .lbx .ib{color:var(--ink);background:rgb(255 255 255/.7)}
 .lbs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.lbs::-webkit-scrollbar{display:none}
+.lbs::-webkit-scrollbar{display:none}.lbx>.sh{position:absolute;top:calc(50% - 40px);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgb(255 255 255/.94);color:var(--wine);font:600 26px/1 system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgb(0 0 0/.18);z-index:3;padding:0 0 3px}.lbx>.sh.l{left:8px}.lbx>.sh.r{right:8px}.lbx>.sh[hidden]{display:none}
 .lbs figure{flex:0 0 100%;margin:0;scroll-snap-align:center;display:grid;place-items:center;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .lbs img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s}
 .lbs figure.z img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
@@ -227,7 +227,7 @@ button{cursor:pointer}
 </div>
 <div class="layer sheet" id="sheet" role="dialog" aria-label="Ficha"></div>
 <div class="mix" id="mix" role="dialog" aria-label="Crea tu combinación"><div class="mh"><b data-t="boton_combinar">Crea tu combinación</b><button class="ib" id="mixc" type="button" aria-label="Cerrar">×</button></div><div class="mb"><div class="mixpv" id="mixpv"></div><p class="mn" id="mixn"></p><h4>Tela 1</h4><div class="fsw" id="mix1"></div><h4>Tela 2 <span class="note">· opcional</span></h4><div class="fsw" id="mix2"></div></div><div class="mf"><button class="big" id="mixok" type="button" style="width:100%">Elegir esta combinación</button></div></div>
-<div class="lbx" id="lbx" role="dialog" aria-label="Telas en grande"><div class="lh2"><b id="lbn"></b><button class="ib" id="lbc" aria-label="Cerrar">×</button></div><div class="lbs" id="lbs"></div><div class="lbf"><div class="cnt"><span id="lbt"></span><span>Desliza · toca la foto para acercar</span></div><button class="big" id="lbpick" type="button">Elegir esta tela</button></div></div>
+<div class="lbx" id="lbx" role="dialog" aria-label="Telas en grande"><div class="lh2"><b id="lbn"></b><button class="ib" id="lbc" aria-label="Cerrar">×</button></div><div class="lbs" id="lbs"></div><button type="button" class="sh l lbar" id="lbl" aria-label="Tela anterior" hidden>‹</button><button type="button" class="sh r lbar" id="lbr" aria-label="Tela siguiente" hidden>›</button><div class="lbf"><div class="cnt"><span id="lbt"></span><span>Desliza · toca la foto para acercar</span></div><button class="big" id="lbpick" type="button">Elegir esta tela</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -409,7 +409,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120916';
+const TPL='2026120917';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
@@ -449,14 +449,14 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 }).catch(()=>{$('grid').innerHTML='<div class="empty">No se ha podido cargar el catálogo. Recarga la página.</div>'});
 addEventListener('hashchange',route);
 // Flechas en las filas deslizables (telas y «También te puede gustar»): indican que hay más a la derecha
-{let nudged=false;const SEL='.fsw,.row';
+{let nudged=false;const SEL='.fsw,.row';const lbs=$('lbs'),lbU=()=>{$('lbr').hidden=lbs.scrollLeft+lbs.clientWidth>=lbs.scrollWidth-6;$('lbl').hidden=lbs.scrollLeft<6};lbs.addEventListener('scroll',lbU,{passive:true});$('lbr').onclick=()=>lbs.scrollBy({left:lbs.clientWidth,behavior:'smooth'});$('lbl').onclick=()=>lbs.scrollBy({left:-lbs.clientWidth,behavior:'smooth'});
 const wire=el=>{if(el.parentElement.classList.contains('shw'))return;const w=document.createElement('div');w.className='shw';el.before(w);w.append(el);
   const mk=(c,t,d)=>{const b=document.createElement('button');b.type='button';b.className='sh '+c;b.textContent=t;b.setAttribute('aria-label',d>0?'Ver más':'Ver anteriores');b.hidden=true;b.onclick=e=>{e.stopPropagation();el.scrollBy({left:d*el.clientWidth*.8,behavior:'smooth'})};w.append(b);return b};
   const L=mk('l','‹',-1),R=mk('r','›',1);
   const upd=()=>{const more=el.scrollLeft+el.clientWidth<el.scrollWidth-6;R.hidden=!more;L.hidden=el.scrollLeft<6;w.classList.toggle('mr',more)};
   el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);el._upd=upd;setTimeout(upd,60);
   if(!nudged&&el.classList.contains('fsw')&&el.scrollWidth>el.clientWidth+6&&el.offsetParent){nudged=true;setTimeout(()=>{if(el.scrollLeft===0){el.scrollBy({left:60,behavior:'smooth'});setTimeout(()=>el.scrollBy({left:-60,behavior:'smooth'}),450)}},700)}};
-const scan=()=>document.querySelectorAll(SEL).forEach(el=>{wire(el);el._upd&&el._upd()});
+const scan=()=>{document.querySelectorAll(SEL).forEach(el=>{wire(el);el._upd&&el._upd()});if($('lbx').classList.contains('on'))setTimeout(lbU,80)};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});scan()}
 
 // Deslizar desde el borde izquierdo hacia la derecha = volver (cierra la capa de arriba)
