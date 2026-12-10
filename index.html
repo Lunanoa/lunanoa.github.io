@@ -136,7 +136,8 @@ button{cursor:pointer}
 .fld{margin:14px 0 0}
 .dims{display:flex;align-items:center;gap:8px}.dims input{flex:0 0 96px;width:96px!important;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}.dims input:focus{border-color:var(--wine);outline:none}.dims span{color:var(--soft)}
 .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.ferr{color:#b3261e;font-size:13px;font-weight:600;margin:-2px 0 8px}.fld.err .fprev{outline:2px solid #b3261e;outline-offset:2px}.fld.err>label{color:#b3261e}
-.fsw{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.fsw{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}.shw{position:relative}.shw>.sh{position:absolute;top:calc(50% - 30px);width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgb(255 255 255/.94);color:var(--wine);font:600 22px/1 system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgb(0 0 0/.15);z-index:2;padding:0 0 3px;cursor:pointer}.shw:has(>.fsw)>.sh{top:24px}.shw>.sh.r{right:2px}.shw>.sh.l{left:2px}.shw>.sh[hidden]{display:none}.shw.mr::after{content:"";position:absolute;top:0;right:0;bottom:14px;width:36px;background:linear-gradient(90deg,rgb(255 255 255/0),var(--bg));pointer-events:none}
+
 .fsw::-webkit-scrollbar{display:none}
 .fsw button{flex:none;width:84px;overflow-wrap:anywhere;background:none;border:0;padding:0;font-size:11.5px;line-height:1.2;text-align:center}
 .fsw i{display:block;width:84px;height:84px;border-radius:12px;overflow:hidden;border:2px solid transparent;margin-bottom:4px;background:var(--cream)}
@@ -408,7 +409,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026120915';
+const TPL='2026120916';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
@@ -447,6 +448,17 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   renderGrid();route();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">No se ha podido cargar el catálogo. Recarga la página.</div>'});
 addEventListener('hashchange',route);
+// Flechas en las filas deslizables (telas y «También te puede gustar»): indican que hay más a la derecha
+{let nudged=false;const SEL='.fsw,.row';
+const wire=el=>{if(el.parentElement.classList.contains('shw'))return;const w=document.createElement('div');w.className='shw';el.before(w);w.append(el);
+  const mk=(c,t,d)=>{const b=document.createElement('button');b.type='button';b.className='sh '+c;b.textContent=t;b.setAttribute('aria-label',d>0?'Ver más':'Ver anteriores');b.hidden=true;b.onclick=e=>{e.stopPropagation();el.scrollBy({left:d*el.clientWidth*.8,behavior:'smooth'})};w.append(b);return b};
+  const L=mk('l','‹',-1),R=mk('r','›',1);
+  const upd=()=>{const more=el.scrollLeft+el.clientWidth<el.scrollWidth-6;R.hidden=!more;L.hidden=el.scrollLeft<6;w.classList.toggle('mr',more)};
+  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);el._upd=upd;setTimeout(upd,60);
+  if(!nudged&&el.classList.contains('fsw')&&el.scrollWidth>el.clientWidth+6&&el.offsetParent){nudged=true;setTimeout(()=>{if(el.scrollLeft===0){el.scrollBy({left:60,behavior:'smooth'});setTimeout(()=>el.scrollBy({left:-60,behavior:'smooth'}),450)}},700)}};
+const scan=()=>document.querySelectorAll(SEL).forEach(el=>{wire(el);el._upd&&el._upd()});
+let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});scan()}
+
 // Deslizar desde el borde izquierdo hacia la derecha = volver (cierra la capa de arriba)
 {let sw=null;const EDGE=36,topL=()=>['mix','lbx'].map($).find(x=>x.classList.contains('on'))||[...document.querySelectorAll('.layer.on')].pop();
 const shut=L=>{if(L.id==='mix'||L.id==='lbx')L.classList.remove('on');else closeLayer(L)};
