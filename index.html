@@ -316,7 +316,7 @@ const orderBar=withName=>`<div class="bar"><div class="t"><span id="tl">Total</s
 function wire(name,base,withName,id){
   let fab='',zip='';const fn=$('fn'),tot=$('tot');
   const total=()=>base==null?null:fn&&fn.value.trim()?(withName??base+(D.bordado||0)):base;
-  const addTxt=base==null?'Añadir a la cesta · a consultar':'Añadir a la cesta';const rst=()=>{const a=$('add');if(a&&a.hidden){a.hidden=false;$('after').hidden=true;$('tl').textContent='Total'}};$('add').textContent=addTxt;$('sheet').oninput=rst;const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=e=>{upd();rst()};
+  const ask=base==null,addTxt=ask?T('boton_consultar','Consultar por Instagram'):'Añadir a la cesta';const rst=()=>{const a=$('add');if(a&&a.hidden){a.hidden=false;$('after').hidden=true;$('tl').textContent='Total'}};$('add').textContent=addTxt;$('sheet').oninput=rst;const upd=()=>tot.textContent=pr(total());upd();if(fn)fn.oninput=e=>{upd();rst()};
   setFab=name=>{if(!$('fsw'))return;fab=name;rst();$('fsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fab===fab));$('ftn').textContent=fab?'· '+fab:'';if(fab){$('ffld').classList.remove('err');$('ferr').hidden=true}
     curFab=fab;const i=FL.findIndex(f=>f.name===fab),pv=$('fprev');pv.classList.toggle('empty-sel',!fab);
     if(fab&&i<0){pv.dataset.mix='1';delete pv.dataset.lbi;pv.innerHTML=`<div class="mixpv" style="height:100%;aspect-ratio:auto;border-radius:0">${mixHTML(fab.split(' + '))}</div><span>${esc(fab)}</span><em>Cambiar ✎</em>`}
@@ -325,7 +325,8 @@ function wire(name,base,withName,id){
   curFab='';if($('fsw')){$('fsw').onclick=e=>{const b=e.target.closest('[data-fab]');if(!b)return;setFab(b.getAttribute('aria-pressed')==='true'?'':b.dataset.fab)};if(prefFab&&(FL===D.fabrics||FL.some(f=>f.name===prefFab)))setFab(prefFab)}
   if($('zsw'))$('zsw').onclick=e=>{const b=e.target.closest('[data-zip]');if(!b)return;zip=b.getAttribute('aria-pressed')==='true'?'':b.dataset.zip;rst();$('zsw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.zip===zip));$('ztn').textContent=zip?'· '+zip:'';if(zip){$('zfld').classList.remove('err');$('zerr').hidden=true}};
   const det=()=>{const dw=$('dw')?.value.trim().replace('.',','),dh=$('dh')?.value.trim().replace('.',','),dm=$('dw')?(dw&&dh?` a medida para ${devN(name)==='tablet'?'una tablet':'un '+devN(name)} de ${dw} x ${dh} cm (ancho x alto)`:` a medida (os paso las medidas de mi ${devN(name)})`):'';return `${dm}${fab?` en tela ${fab}`:''}${zip?`${fab?',':' con'} cremallera ${zip.toLowerCase()}`:''}${fn&&fn.value.trim()?` con el nombre "${fn.value.trim()}" bordado`:''}`};
-  $('add').onclick=()=>{if($('fsw')&&!fab){$('ffld').classList.add('err');$('ferr').hidden=false;$('ffld').scrollIntoView({block:'center',behavior:'smooth'});toast(FL===D.fabrics?T('falta_tela','Escoge tu tela o crea tu combinación'):'Escoge tu tela');return}if($('zsw')&&!zip){$('zfld').classList.add('err');$('zerr').hidden=false;$('zfld').scrollIntoView({block:'center',behavior:'smooth'});toast(T('falta_cremallera','Elige el color de la cremallera'));return}cartAdd({id,name,det:det(),unit:total()});$('add').hidden=true;$('after').hidden=false;$('tl').textContent='✓ Añadido a la cesta';const n=CART.reduce((a,c)=>a+c.q,0);$('vercesta').textContent='Ver la cesta ('+n+')'};
+  if(ask){$('tl').textContent='Precio';$('add').classList.add('ig');$('add').onclick=()=>{const m=T('mensaje_consulta','¡Hola! Me gustaría pedir presupuesto de: {pedido}. ¡Gracias!').replace('{pedido}',name+det());try{navigator.clipboard.writeText(m).then(()=>toast('Mensaje copiado. Pégalo en el chat de Instagram.'),()=>{})}catch(e){}window.open(IG(),'_blank','noopener')};}
+  else $('add').onclick=()=>{if($('fsw')&&!fab){$('ffld').classList.add('err');$('ferr').hidden=false;$('ffld').scrollIntoView({block:'center',behavior:'smooth'});toast(FL===D.fabrics?T('falta_tela','Escoge tu tela o crea tu combinación'):'Escoge tu tela');return}if($('zsw')&&!zip){$('zfld').classList.add('err');$('zerr').hidden=false;$('zfld').scrollIntoView({block:'center',behavior:'smooth'});toast(T('falta_cremallera','Elige el color de la cremallera'));return}cartAdd({id,name,det:det(),unit:total()});$('add').hidden=true;$('after').hidden=false;$('tl').textContent='✓ Añadido a la cesta';const n=CART.reduce((a,c)=>a+c.q,0);$('vercesta').textContent='Ver la cesta ('+n+')'};
   $('seguir').onclick=()=>closeLayer($('sheet'));$('vercesta').onclick=()=>{closeLayer($('sheet'));go('pedir')};
 }
 const heroImg=x=>`<img class="hero" src="img/${esc(x.img)}${V(x.img)}" alt="${esc(x.name)}" decoding="async" style="background:var(--cream) url('img/s/${esc(x.img)}${V(x.img)}') center/cover">`;
@@ -414,7 +415,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026122801';
+const TPL='2026122901';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
