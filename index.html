@@ -350,7 +350,6 @@ function openKit(id){
   const k=D.kits.find(x=>x.id===id);if(!k)return;const base=kitPrice(k);
   openSheet(`<button class="ib x" data-close aria-label="Cerrar">×</button><div class="lb">${k.img?gal(k):''}
   <div class="sb" ${k.img?'':'style="padding-top:60px"'}><div class="c">Kit · ${k.items.length} piezas</div><h2>${esc(k.name)}</h2><div class="p">${pr(base)}${k.priceName?` <span class="note">· con nombre ${eur(k.priceName)}</span>`:''}</div>
-  <p class="note" style="margin-top:6px">${k.idea?'Precio = suma de las piezas.':'Precio especial de pack.'} Todo en la misma tela.</p>
   ${fabricPick()}<div class="fld"><label for="fn">Nombre bordado <span class="note">· opcional${k.priceName?'':`, +${eur(D.bordado)}`}</span></label><input id="fn" maxlength="20" placeholder="Ej.: Martina" autocomplete="off"></div>
   <h3 class="rt">Qué incluye</h3><div class="row">${k.items.map(byId).filter(Boolean).map(card).join('')}</div></div></div>${orderBar(k.priceName)}`,k.id.toLowerCase());
   wire(k.name,base,k.priceName,k.id);galWire();
@@ -415,7 +414,7 @@ function route(){
   if(['kits','telas','pedir','sobre'].includes(h)){go(h);return}
   if(byId(H))openProduct(H);else if(D.kits.some(k=>k.id===H))openKit(H);else if(D.fabrics.some(f=>f.id===h))openLb(D.fabrics.findIndex(f=>f.id===h),false);
 }
-const TPL='2026122901';
+const TPL='2026122902';
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(d.tpl&&d.tpl!==TPL){const u=new URL(location.href);if(u.searchParams.get('t')!==d.tpl){u.searchParams.set('t',d.tpl);location.replace(u.href);return}}
   D=d;const C=D.cfg||{};TX=C.texts||{};const B=eur(D.bordado);
